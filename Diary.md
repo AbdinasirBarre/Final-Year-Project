@@ -5,8 +5,10 @@ Choose a theme for the project game.
 Decided on tower-defence.
 
 ##### 2025-10-10
-Research on type of organisation the game is designed for.
-Decided on small enterprises.
+Conduct initial research into cybersecurity awareness and game-based learning.
 
 ##### 2025-10-20
-Research about the reason why interactive are effective for learning.
+Review academic literature on serious games, educational design, and cybersecurity training.
+
+##### 2025-10-30
+Define project aims and learning objectives.
