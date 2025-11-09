@@ -12,3 +12,6 @@ Review academic literature on serious games, educational design, and cybersecuri
 
 ##### 2025-10-30
 Define project aims and learning objectives.
+
+##### 2025-11-09
+Outline the core game mechanics and structure.
