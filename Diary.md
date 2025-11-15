@@ -15,3 +15,6 @@ Define project aims and learning objectives.
 
 ##### 2025-11-09
 Outline the core game mechanics and structure.
+
+##### 2025-11-15
+Develop early sketches or storyboards for game flow and user interaction.
