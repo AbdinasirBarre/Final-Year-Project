@@ -39,6 +39,18 @@ The overarching aim for this project is to design and develop an interactive bro
 -  Reflect on the outcomes and adapt strategies, learning from both successful and failed defences to build a deeper understanding of risk mitigation.
 
 ---
+### Week 5 – 6
+
+#### Core Mechanics
+**Primary Objective**: Defend "base"(central server) from waves of cyber attacks.
+**Enemies (Threats)**: Different cyber attacks with unique attributes (speed, health, vulnerability). 
+**Towers (Defences)**: Each tower corresponds to a cybersecurity concept. 
+**Resources:** Players earn points from neutralising attacks, which can be spent to upgrade or deploy towers.
+**Game Loop:** The player places towers → waves of attacks begin → defences respond automatically → player earns resources → upgrades towers or adds new defences → new, harder waves appear.
+**Win/Loss Conditions:** The player wins by maintaining network integrity until all attack waves are repelled or lose when base is breached.
+
+---
+
 ### References
 #### Week 1 – 2
 - [1]
