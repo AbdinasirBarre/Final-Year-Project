@@ -49,6 +49,19 @@ The overarching aim for this project is to design and develop an interactive bro
 **Game Loop:** The player places towers → waves of attacks begin → defences respond automatically → player earns resources → upgrades towers or adds new defences → new, harder waves appear.
 **Win/Loss Conditions:** The player wins by maintaining network integrity until all attack waves are repelled or lose when base is breached.
 
+#### Storyboard
+![alt text](images/start.jpg)
+Starting Menu for game (AI generated)
+
+![alt text](images/Path.jpg)
+Player places towers to stop attacks and once ready press a button to start first wave.
+
+![alt text](images/attack.jpg)
+Towers will attack enemies depending on their type. Knowledge of cybersecurity principles is taught here with different enemies and towers.
+
+![alt text](images/end.jpg)
+Player wins/loses depending on if they survive all rounds of waves or they lose their base to attacks.
+
 ---
 
 ### References
