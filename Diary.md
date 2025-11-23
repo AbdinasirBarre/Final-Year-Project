@@ -18,3 +18,6 @@ Outline the core game mechanics and structure.
 
 ##### 2025-11-15
 Develop early sketches or storyboards for game flow and user interaction.
+
+##### 2025-11-23
+Continue background reading and create a tower defence prototype.
