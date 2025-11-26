@@ -21,3 +21,11 @@ Develop early sketches or storyboards for game flow and user interaction.
 
 ##### 2025-11-23
 Continue background reading and create a tower defence prototype.
+
+##### 2025-11-26
+Initial project game setup:
+- Create the index.html file with a canvas element.
+- Create the main.js file.
+- The index.html file must link to main.js file.
+- The main.js file must load the Map.png image.
+- When the page loads, the map image should be drawn to fill the canvas.
