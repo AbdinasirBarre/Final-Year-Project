@@ -59,18 +59,46 @@ class Enemy {
     }
 }
 
-// --- Animate Loop ---
+// --- NEW: Enemy Spawning ---
+function initEnemies() {
+    if (waypoints.length === 0) return;
+    const startX = waypoints[0].x;
+    const startY = waypoints[0].y;
+    
+    enemies.length = 0; // Clear any existing enemies
+    
+    // Spawn 10 enemies, staggered off-screen
+    for (let i = 1; i < 10; i++){
+        const staggerX = i * 150; 
+        enemies.push(new Enemy({
+            position: {
+                x : startX - staggerX, 
+                y: startY              
+            } 
+        }))
+    }
+}
+
+// --- MODIFIED: Animate Loop ---
 function animate() {
     requestAnimationFrame(animate)
     
     // 1. Draw the map background
     c.drawImage(image, 0, 0);
+
+    // 2. Update and draw enemies (NEW)
+    for (let i = 0; i < enemies.length; i++) {
+        enemies[i].update();
+    }
 }
 
-// --- Initialization ---
+// --- MODIFIED: init() function ---
 function init() {
+    waypoints = Waypoints; // This uses variables from waypoints.js
     gameInitialized = true;
     
+    initEnemies(); // --- NEW: Spawn enemies on load ---
+
     // Start the game loop
     animate();
 }
