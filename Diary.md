@@ -27,5 +27,12 @@ Initial project game setup:
 - Create the index.html file with a canvas element.
 - Create the main.js file.
 - The index.html file must link to main.js file.
+- Map.png was creatued using free assets and Tiled(app).
 - The main.js file must load the Map.png image.
 - When the page loads, the map image should be drawn to fill the canvas.
+
+##### 2025-11-27
+Enemy Pathfinding:
+- Determined waypoint coordinates in Tiled to cover all path turns.
+- Enemies spawn off-map and proceed to the first waypoint.
+- Enemies follow the waypoint path until reaching the end, then stop.
