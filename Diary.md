@@ -36,3 +36,9 @@ Enemy Pathfinding:
 - Determined waypoint coordinates in Tiled to cover all path turns.
 - Enemies spawn off-map and proceed to the first waypoint.
 - Enemies follow the waypoint path until reaching the end, then stop.
+
+##### 2025-12-02
+Tower Placement:
+- Added click-to-place tower logic
+- Towers now visually show their range
+- Towers change color when they acquire a target
