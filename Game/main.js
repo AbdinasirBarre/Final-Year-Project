@@ -11,6 +11,31 @@ let enemies = [];
 let towers = [];
 let gameInitialized = false;
 
+// --- Mouse Tracking ---
+const mouse = { // --- NEW ---
+    x: undefined,
+    y: undefined
+}
+window.addEventListener('mousemove', (event) => { // --- NEW ---
+    // Get mouse position relative to the scaled canvas
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    
+    mouse.x = (event.clientX - rect.left) * scaleX;
+    mouse.y = (event.clientY - rect.top) * scaleY;
+});
+
+// --- NEW: Click to Place Tower ---
+canvas.addEventListener('click', () => { // --- NEW ---
+    if (!gameInitialized || !mouse.x) return; 
+    
+    // For now, just place a tower on any click
+    towers.push(new Tower({
+        position: { x: mouse.x, y: mouse.y }
+    }));
+});
+
 // --- NEW: Tower Class ---
 class Tower {
     constructor({ position = { x: 0, y: 0 }}) {
@@ -150,9 +175,17 @@ function animate() {
     // 1. Draw the map background
     c.drawImage(image, 0, 0);
 
-    // 2. Update and draw enemies
-    for (let i = 0; i < enemies.length; i++) {
-        enemies[i].update();
+    // 2. Update Towers
+    towers.forEach(tower => { // --- NEW ---
+        tower.update();
+    });
+
+    // 3. Update Projectiles (Will be added in Issue #4)
+
+    // 4. Update and draw enemies
+    for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        e.update();
     }
 }
 
