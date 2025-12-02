@@ -5,12 +5,76 @@ const c = canvas.getContext('2d');
 const image = new Image();
 image.src = "./img/Map.png"; 
 
-// --- MODIFIED: State Management ---
+// --- State Management ---
 let waypoints = []; 
 let enemies = [];
+let towers = [];
 let gameInitialized = false;
 
-// --- NEW: Enemy Class ---
+// --- NEW: Tower Class ---
+class Tower {
+    constructor({ position = { x: 0, y: 0 }}) {
+        this.position = position;
+        this.width = 60; 
+        this.height = 60;
+        this.center = {
+            x: this.position.x - this.width / 2,
+            y: this.position.y - this.height / 2
+        }
+        this.range = 175; 
+        this.target = null; 
+    }
+
+    draw() {
+        // --- Change color based on if it has a target ---
+        if (this.target) {
+            c.fillStyle = '#007BFF'; // Bright Blue
+            c.shadowColor = '#007BFF';
+        } else {
+            c.fillStyle = '#444'; // Dark Gray
+            c.shadowColor = '#444';
+        }
+
+        c.shadowBlur = 10;
+        c.fillRect(this.center.x, this.center.y, this.width, this.height);
+        c.shadowBlur = 0;
+        
+        // Draw range
+        c.beginPath();
+        c.arc(this.position.x, this.position.y, this.range, 0, Math.PI * 2);
+        
+        if (this.target) {
+            c.strokeStyle = 'rgba(0, 123, 255, 0.5)'; // Brighter range
+        } else {
+            c.strokeStyle = 'rgba(100, 100, 100, 0.3)'; // Dim range
+        }
+        c.lineWidth = 1;
+        c.stroke();
+    }
+
+    findTarget() {
+        let closestDistance = Infinity;
+        let closestEnemy = null;
+        for (const enemy of enemies) {
+            const distance = Math.sqrt(
+                Math.pow(this.position.x - enemy.center.x, 2) +
+                Math.pow(this.position.y - enemy.center.y, 2)
+            );
+            if (distance < this.range && distance < closestDistance) {
+                closestDistance = distance;
+                closestEnemy = enemy;
+            }
+        }
+        this.target = closestEnemy;
+    }
+
+    update() {
+        this.draw();
+
+        this.findTarget(); 
+    }
+}
+// --- Enemy Class ---
 class Enemy {
     constructor({ position = { x: 0, y: 0 }}) {
         this.position = position;
@@ -59,7 +123,7 @@ class Enemy {
     }
 }
 
-// --- NEW: Enemy Spawning ---
+// --- Enemy Spawning ---
 function initEnemies() {
     if (waypoints.length === 0) return;
     const startX = waypoints[0].x;
@@ -79,25 +143,25 @@ function initEnemies() {
     }
 }
 
-// --- MODIFIED: Animate Loop ---
+// --- Animate Loop ---
 function animate() {
     requestAnimationFrame(animate)
     
     // 1. Draw the map background
     c.drawImage(image, 0, 0);
 
-    // 2. Update and draw enemies (NEW)
+    // 2. Update and draw enemies
     for (let i = 0; i < enemies.length; i++) {
         enemies[i].update();
     }
 }
 
-// --- MODIFIED: init() function ---
+// --- init() function ---
 function init() {
     waypoints = Waypoints; // This uses variables from waypoints.js
     gameInitialized = true;
     
-    initEnemies(); // --- NEW: Spawn enemies on load ---
+    initEnemies(); // --- Spawn enemies on load ---
 
     // Start the game loop
     animate();
