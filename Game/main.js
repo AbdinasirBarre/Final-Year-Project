@@ -174,49 +174,55 @@ class Tower {
 // --- Enemy Class ---
 class Enemy {
     constructor({ position = { x: 0, y: 0 }}) {
-        this.position = position;
-        this.width = 75;
-        this.height = 75;
-        this.waypointIndex = 0;
+        this.position = position
+        this.width = 75 
+        this.height = 75
+        this.waypointIndex = 0
+        this.health = 100; // Health
         this.center = {
             x: this.position.x + this.width / 2,
             y: this.position.y + this.height / 2
-        };
-        this.velocity = 1.5;
+        }
+        this.velocity = 1.5 
     }
     
     draw() {
-        c.fillStyle = 'red';
-        c.fillRect(this.position.x, this.position.y, this.width, this.height);
+        c.fillStyle = 'red' 
+        c.fillRect(this.position.x, this.position.y, this.width, this.height)
+        
+        // --- Health Bar ---
+        c.fillStyle = 'black';
+        c.fillRect(this.position.x, this.position.y - 15, this.width, 10);
+        
+        c.fillStyle = '#00FF00'; // Green health
+        const healthWidth = (this.width * this.health) / 100;
+        // Ensure width doesn't go negative
+        c.fillRect(this.position.x, this.position.y - 15, healthWidth > 0 ? healthWidth : 0, 10);
     }
 
     update() {
         this.draw();
-
+        
         if (this.waypointIndex >= waypoints.length) {
-            return; // Reached the end, stay there & do nothing
+            return; 
         }
-
-        const target = waypoints[this.waypointIndex];
+        const target = waypoints[this.waypointIndex]; 
         const yDistance = target.y - this.center.y;
         const xDistance = target.x - this.center.x;
-        const distance = Math.hypot(xDistance, yDistance);
+        const distance = Math.sqrt(xDistance * xDistance + yDistance * yDistance);
         const angle = Math.atan2(yDistance, xDistance);
-
         if (distance > this.velocity) {
             this.position.x += Math.cos(angle) * this.velocity;
             this.position.y += Math.sin(angle) * this.velocity;
         } else {
-            // Snap to waypoint and move on
             this.position.x = target.x - this.width / 2;
             this.position.y = target.y - this.height / 2;
             this.waypointIndex++;
         }
-
         this.center = {
             x: this.position.x + this.width / 2,
             y: this.position.y + this.height / 2
-        };
+        }
     }
 }
 
@@ -244,15 +250,15 @@ function initEnemies() {
 function animate() {
     requestAnimationFrame(animate)
     
-    // 1. Draw the map background
+    // 1. Draw Map
     c.drawImage(image, 0, 0);
 
     // 2. Update Towers
-    towers.forEach(tower => { // --- NEW ---
+    towers.forEach(tower => {
         tower.update();
     });
 
-    // 3. --- NEW: Update Projectiles ---
+    // 3. --- Update Projectiles ---
     for (let i = projectiles.length - 1; i >= 0; i--) {
         const p = projectiles[i];
         p.update();
@@ -261,11 +267,16 @@ function animate() {
             projectiles.splice(i, 1);
         }
     }
-    
-    // 4. Update and draw enemies
+
+    // 4. Update Enemies
     for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
         e.update();
+        
+        // --- Remove dead enemies ---
+        if (e.health <= 0) {
+            enemies.splice(i, 1);
+        }
     }
 }
 
