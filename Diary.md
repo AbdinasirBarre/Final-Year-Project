@@ -42,3 +42,9 @@ Tower Placement:
 - Added click-to-place tower logic
 - Towers now visually show their range
 - Towers change color when they acquire a target
+
+##### 2025-12-13
+Projectile;
+- Added projectiles class that shoots bullets
+- Bullets shoot from towers and damage enemy health
+- Enemy health reduces til 0 and is deleted
