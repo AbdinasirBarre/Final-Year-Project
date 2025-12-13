@@ -9,14 +9,15 @@ image.src = "./img/Map.png";
 let waypoints = []; 
 let enemies = [];
 let towers = [];
+let projectiles = [];
 let gameInitialized = false;
 
 // --- Mouse Tracking ---
-const mouse = { // --- NEW ---
+const mouse = {
     x: undefined,
     y: undefined
 }
-window.addEventListener('mousemove', (event) => { // --- NEW ---
+window.addEventListener('mousemove', (event) => {
     // Get mouse position relative to the scaled canvas
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
@@ -26,8 +27,8 @@ window.addEventListener('mousemove', (event) => { // --- NEW ---
     mouse.y = (event.clientY - rect.top) * scaleY;
 });
 
-// --- NEW: Click to Place Tower ---
-canvas.addEventListener('click', () => { // --- NEW ---
+// --- Click to Place Tower ---
+canvas.addEventListener('click', () => {
     if (!gameInitialized || !mouse.x) return; 
     
     // For now, just place a tower on any click
@@ -36,7 +37,54 @@ canvas.addEventListener('click', () => { // --- NEW ---
     }));
 });
 
-// --- NEW: Tower Class ---
+// --- Projectile Class ---
+class Projectile {
+    constructor({ position = { x: 0, y: 0 }, target }) {
+        this.position = position;
+        this.velocity = 5; // Speed of the bullet
+        this.target = target; 
+        this.radius = 4;
+        this.damage = 20; // How much health to take away
+    }
+
+    draw() {
+        c.beginPath();
+        c.arc(this.position.x, this.position.y, this.radius, 0, Math.PI * 2);
+        c.fillStyle = 'orange'; 
+        c.shadowColor = 'orange';
+        c.shadowBlur = 10;
+        c.fill();
+        c.shadowBlur = 0;
+    }
+
+    update() {
+        this.draw();
+        
+        // Calculate angle to target
+        const yDistance = this.target.center.y - this.position.y;
+        const xDistance = this.target.center.x - this.position.x;
+        const angle = Math.atan2(yDistance, xDistance);
+        
+        // Move projectile
+        this.position.x += Math.cos(angle) * this.velocity;
+        this.position.y += Math.sin(angle) * this.velocity;
+        
+        // Calculate distance to target center
+        const distance = Math.sqrt(
+            Math.pow(this.position.x - this.target.center.x, 2) +
+            Math.pow(this.position.y - this.target.center.y, 2)
+        );
+        
+        // --- Hit Detection ---
+        // If projectile touches enemy (radius + enemy half-width)
+        if (distance < this.radius + this.target.width / 2) {
+            this.target.health -= this.damage; // Apply damage
+            this.radius = -1; // Mark projectile for deletion (invalid radius)
+        }
+    }
+}
+
+// --- Tower Class ---
 class Tower {
     constructor({ position = { x: 0, y: 0 }}) {
         this.position = position;
@@ -47,31 +95,28 @@ class Tower {
             y: this.position.y - this.height / 2
         }
         this.range = 175; 
+        this.fireCooldown = 0;
+        this.fireRate = 40; 
         this.target = null; 
     }
 
     draw() {
-        // --- Change color based on if it has a target ---
+        // Change color if targeted
         if (this.target) {
-            c.fillStyle = '#007BFF'; // Bright Blue
-            c.shadowColor = '#007BFF';
+            c.fillStyle = '#007BFF'; 
         } else {
-            c.fillStyle = '#444'; // Dark Gray
-            c.shadowColor = '#444';
+            c.fillStyle = '#444'; 
         }
 
-        c.shadowBlur = 10;
         c.fillRect(this.center.x, this.center.y, this.width, this.height);
-        c.shadowBlur = 0;
         
         // Draw range
         c.beginPath();
         c.arc(this.position.x, this.position.y, this.range, 0, Math.PI * 2);
-        
         if (this.target) {
-            c.strokeStyle = 'rgba(0, 123, 255, 0.5)'; // Brighter range
+            c.strokeStyle = 'rgba(0, 123, 255, 0.5)'; 
         } else {
-            c.strokeStyle = 'rgba(100, 100, 100, 0.3)'; // Dim range
+            c.strokeStyle = 'rgba(100, 100, 100, 0.3)'; 
         }
         c.lineWidth = 1;
         c.stroke();
@@ -95,10 +140,37 @@ class Tower {
 
     update() {
         this.draw();
+        
+        // Decrease cooldown
+        if (this.fireCooldown > 0) {
+            this.fireCooldown--;
+        }
 
-        this.findTarget(); 
+        // Check if target is still valid (exists and is within range)
+        if (!this.target || this.target.health <= 0) {
+            this.findTarget();
+        } else {
+             const distance = Math.sqrt(
+                Math.pow(this.position.x - this.target.center.x, 2) +
+                Math.pow(this.position.y - this.target.center.y, 2)
+            );
+            if (distance > this.range) {
+                this.target = null; 
+            }
+        }
+
+        // --- Firing Logic ---
+        if (this.target && this.fireCooldown <= 0) {
+            // Create a new projectile
+            projectiles.push(new Projectile({
+                position: { x: this.position.x, y: this.position.y },
+                target: this.target
+            }));
+            this.fireCooldown = this.fireRate; // Reset cooldown
+        }
     }
 }
+
 // --- Enemy Class ---
 class Enemy {
     constructor({ position = { x: 0, y: 0 }}) {
@@ -180,8 +252,16 @@ function animate() {
         tower.update();
     });
 
-    // 3. Update Projectiles (Will be added in Issue #4)
-
+    // 3. --- NEW: Update Projectiles ---
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i];
+        p.update();
+        // Remove if hit target (radius became -1)
+        if (p.radius < 0) {
+            projectiles.splice(i, 1);
+        }
+    }
+    
     // 4. Update and draw enemies
     for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
