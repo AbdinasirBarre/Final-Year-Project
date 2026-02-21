@@ -1,24 +1,27 @@
 const canvas = document.getElementById('gameCanvas');
 const c = canvas.getContext('2d');
+const startWaveBtn = document.getElementById('startWaveBtn');
+const waveNumberEl = document.getElementById('waveNumber');
 
 // --- Image Loading ---
 const image = new Image();
-image.src = "./img/Map.png"; 
+image.src = "./img/Map.png";
 
 // --- State Management ---
 let waypoints = []; 
 let enemies = [];
-let towers = [];
+let towers = [];      
 let projectiles = [];
 let gameInitialized = false;
+let waveActive = false;
+let waveNumber = 1;
 
 // --- Mouse Tracking ---
 const mouse = {
     x: undefined,
     y: undefined
-}
+};
 window.addEventListener('mousemove', (event) => {
-    // Get mouse position relative to the scaled canvas
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
@@ -29,22 +32,31 @@ window.addEventListener('mousemove', (event) => {
 
 // --- Click to Place Tower ---
 canvas.addEventListener('click', () => {
-    if (!gameInitialized || !mouse.x) return; 
-    
-    // For now, just place a tower on any click
+    if (!gameInitialized || !mouse.x) return;
+
     towers.push(new Tower({
         position: { x: mouse.x, y: mouse.y }
     }));
 });
 
+// --- Start Wave Button ---
+startWaveBtn.addEventListener('click', () => {
+    if (!gameInitialized || waveActive) return;
+    waveActive = true;
+    startWaveBtn.disabled = true;
+    startWaveBtn.textContent = 'Wave In Progress...';
+    initEnemies();
+});
+
+
 // --- Projectile Class ---
 class Projectile {
     constructor({ position = { x: 0, y: 0 }, target }) {
         this.position = position;
-        this.velocity = 5; // Speed of the bullet
+        this.velocity = 5;
         this.target = target; 
         this.radius = 4;
-        this.damage = 20; // How much health to take away
+        this.damage = 20;
     }
 
     draw() {
@@ -60,48 +72,42 @@ class Projectile {
     update() {
         this.draw();
         
-        // Calculate angle to target
         const yDistance = this.target.center.y - this.position.y;
         const xDistance = this.target.center.x - this.position.x;
         const angle = Math.atan2(yDistance, xDistance);
         
-        // Move projectile
         this.position.x += Math.cos(angle) * this.velocity;
         this.position.y += Math.sin(angle) * this.velocity;
         
-        // Calculate distance to target center
         const distance = Math.sqrt(
-            Math.pow(this.position.x - this.target.center.x, 2) +
-            Math.pow(this.position.y - this.target.center.y, 2)
+            (this.position.x - this.target.center.x) ** 2 +
+            (this.position.y - this.target.center.y) ** 2
         );
         
-        // --- Hit Detection ---
-        // If projectile touches enemy (radius + enemy half-width)
         if (distance < this.radius + this.target.width / 2) {
-            this.target.health -= this.damage; // Apply damage
-            this.radius = -1; // Mark projectile for deletion (invalid radius)
+            this.target.health -= this.damage;
+            this.radius = -1;
         }
     }
 }
 
-// --- Tower Class ---
+
 class Tower {
     constructor({ position = { x: 0, y: 0 }}) {
         this.position = position;
-        this.width = 60; 
-        this.height = 60;
+        this.width = 75;
+        this.height = 75;
         this.center = {
             x: this.position.x - this.width / 2,
             y: this.position.y - this.height / 2
-        }
+        };
         this.range = 175; 
         this.fireCooldown = 0;
-        this.fireRate = 40; 
+        this.fireRate = 40;
         this.target = null; 
     }
 
     draw() {
-        // Change color if targeted
         if (this.target) {
             c.fillStyle = '#007BFF'; 
         } else {
@@ -110,7 +116,6 @@ class Tower {
 
         c.fillRect(this.center.x, this.center.y, this.width, this.height);
         
-        // Draw range
         c.beginPath();
         c.arc(this.position.x, this.position.y, this.range, 0, Math.PI * 2);
         if (this.target) {
@@ -127,8 +132,8 @@ class Tower {
         let closestEnemy = null;
         for (const enemy of enemies) {
             const distance = Math.sqrt(
-                Math.pow(this.position.x - enemy.center.x, 2) +
-                Math.pow(this.position.y - enemy.center.y, 2)
+                (this.position.x - enemy.center.x) ** 2 +
+                (this.position.y - enemy.center.y) ** 2
             );
             if (distance < this.range && distance < closestDistance) {
                 closestDistance = distance;
@@ -141,62 +146,56 @@ class Tower {
     update() {
         this.draw();
         
-        // Decrease cooldown
         if (this.fireCooldown > 0) {
             this.fireCooldown--;
         }
 
-        // Check if target is still valid (exists and is within range)
         if (!this.target || this.target.health <= 0) {
             this.findTarget();
         } else {
-             const distance = Math.sqrt(
-                Math.pow(this.position.x - this.target.center.x, 2) +
-                Math.pow(this.position.y - this.target.center.y, 2)
+            const distance = Math.sqrt(
+                (this.position.x - this.target.center.x) ** 2 +
+                (this.position.y - this.target.center.y) ** 2
             );
             if (distance > this.range) {
                 this.target = null; 
             }
         }
 
-        // --- Firing Logic ---
         if (this.target && this.fireCooldown <= 0) {
-            // Create a new projectile
             projectiles.push(new Projectile({
                 position: { x: this.position.x, y: this.position.y },
                 target: this.target
             }));
-            this.fireCooldown = this.fireRate; // Reset cooldown
+            this.fireCooldown = this.fireRate;
         }
     }
 }
 
-// --- Enemy Class ---
+
 class Enemy {
     constructor({ position = { x: 0, y: 0 }}) {
-        this.position = position
-        this.width = 75 
-        this.height = 75
-        this.waypointIndex = 0
-        this.health = 100; // Health
+        this.position = position;
+        this.width = 60;
+        this.height = 60;
+        this.waypointIndex = 0;
+        this.health = 100;
         this.center = {
             x: this.position.x + this.width / 2,
             y: this.position.y + this.height / 2
-        }
-        this.velocity = 1.5 
+        };
+        this.velocity = 1.5; 
     }
     
     draw() {
-        c.fillStyle = 'red' 
-        c.fillRect(this.position.x, this.position.y, this.width, this.height)
+        c.fillStyle = 'red'; 
+        c.fillRect(this.position.x, this.position.y, this.width, this.height);
         
-        // --- Health Bar ---
         c.fillStyle = 'black';
         c.fillRect(this.position.x, this.position.y - 15, this.width, 10);
         
-        c.fillStyle = '#00FF00'; // Green health
+        c.fillStyle = '#00FF00';
         const healthWidth = (this.width * this.health) / 100;
-        // Ensure width doesn't go negative
         c.fillRect(this.position.x, this.position.y - 15, healthWidth > 0 ? healthWidth : 0, 10);
     }
 
@@ -222,7 +221,7 @@ class Enemy {
         this.center = {
             x: this.position.x + this.width / 2,
             y: this.position.y + this.height / 2
-        }
+        };
     }
 }
 
@@ -231,24 +230,22 @@ function initEnemies() {
     if (waypoints.length === 0) return;
     const startX = waypoints[0].x;
     const startY = waypoints[0].y;
-    
-    enemies.length = 0; // Clear any existing enemies
-    
-    // Spawn 10 enemies, staggered off-screen
+    enemies.length = 0; 
     for (let i = 1; i < 10; i++){
         const staggerX = i * 150; 
         enemies.push(new Enemy({
             position: {
-                x : startX - staggerX, 
+                x: startX - staggerX, 
                 y: startY              
             } 
-        }))
+        }));
     }
 }
 
+
 // --- Animate Loop ---
 function animate() {
-    requestAnimationFrame(animate)
+    requestAnimationFrame(animate);
     
     // 1. Draw Map
     c.drawImage(image, 0, 0);
@@ -258,11 +255,10 @@ function animate() {
         tower.update();
     });
 
-    // 3. --- Update Projectiles ---
+    // 3. Update Projectiles
     for (let i = projectiles.length - 1; i >= 0; i--) {
         const p = projectiles[i];
         p.update();
-        // Remove if hit target (radius became -1)
         if (p.radius < 0) {
             projectiles.splice(i, 1);
         }
@@ -272,31 +268,31 @@ function animate() {
     for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
         e.update();
-        
-        // --- Remove dead enemies ---
         if (e.health <= 0) {
             enemies.splice(i, 1);
         }
     }
+
+    // 5. Check if wave is complete
+    if (waveActive && enemies.length === 0) {
+        waveActive = false;
+        waveNumber++;
+        waveNumberEl.textContent = waveNumber;
+        startWaveBtn.disabled = false;
+        startWaveBtn.textContent = 'Start Wave';
+    }
 }
 
-// --- init() function ---
+// --- Init ---
 function init() {
-    waypoints = Waypoints; // This uses variables from waypoints.js
+    waypoints = Waypoints; 
     gameInitialized = true;
-    
-    initEnemies(); // --- Spawn enemies on load ---
-
-    // Start the game loop
     animate();
 }
 
 // --- Start ---
 image.onload = () => {
-    // Set canvas dimensions to match the loaded map image
     canvas.width = image.width;
     canvas.height = image.height;
-    
-    // Initialize the game
     init();
 };
