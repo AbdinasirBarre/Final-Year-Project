@@ -6,40 +6,52 @@
     <title>Cyber Defence Prototype</title>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;700&display=swap" rel="stylesheet">
     <style>
-        html {
+        html, body {
             height: 100%;
-        }
-
-        body {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            height: 100%; 
             margin: 0;
             padding: 0;
             background-color: #121212;
             color: #E0E0E0;
             font-family: 'Chakra Petch', monospace;
-            overflow: hidden; 
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #208cff;
+            margin: 8px 0;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0);
+            flex-shrink: 0; 
+        }
+
+        /* --- Game Wrapper: holds canvas + overlay --- */
+        .game-wrapper {
+            position: relative;
+            flex: 1 1 auto;
+            min-height: 0;
+            max-width: 95vw;
+            max-height: calc(100vh - 60px);
+            margin-bottom: 10px;
         }
 
         .game-container {
+            width: 100%;
+            height: 100%;
             border: 4px solid #3f3f3f; 
             box-shadow: 0 0 30px rgba(77, 76, 76, 0.5); 
             border-radius: 8px;
             overflow: hidden;
-            
-    
-            flex-shrink: 1; 
-            max-width: 95vw; 
-            max-height: calc(100vh - 120px); 
+            box-sizing: border-box;
         }
 
         #gameCanvas {
             display: block;
             background-color: #000000; 
-
             width: 100%; 
             height: 100%; 
             object-fit: contain; 
@@ -48,20 +60,109 @@
             image-rendering: crisp-edges;
         }
 
-        h1 {
+        /* --- HUD Overlay --- */
+        .hud-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+
+        /* --- Top HUD Bar --- */
+        .hud-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        /* --- Wave Info Badge (TOP LEFT) --- */
+        .wave-info {
+            pointer-events: none;
+            background: rgba(0, 0, 0, 0.65);
+            border: 1px solid #3f3f3f;
+            border-radius: 6px;
+            padding: 8px 18px;
+            font-size: 15px;
+            color: #aaa;
+            letter-spacing: 1px;
+        }
+
+        .wave-info span {
             color: #208cff;
-            margin: 10px 0;
-            text-shadow: 0 0 5px rgba(255, 255, 255, 0);
-            flex-shrink: 0; 
-        }        
+            font-weight: 700;
+        }
+
+        /* --- Start Wave Button (TOP RIGHT) --- */
+        #startWaveBtn {
+            pointer-events: all;
+            padding: 12px 28px;
+            font-family: 'Chakra Petch', monospace;
+            font-size: 16px;
+            font-weight: 700;
+            color: #E0E0E0;
+            background: linear-gradient(180deg, #1a6dd4, #0a3d7a);
+            border: 2px solid #208cff;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            box-shadow: 0 0 12px rgba(32, 140, 255, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        #startWaveBtn:hover:not(:disabled) {
+            background: linear-gradient(180deg, #2580f0, #0d4d99);
+            box-shadow: 0 0 22px rgba(32, 140, 255, 0.7);
+            transform: scale(1.05);
+        }
+
+        #startWaveBtn:disabled {
+            background: linear-gradient(180deg, #2a2a2a, #1a1a1a);
+            border-color: #444;
+            color: #666;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: scale(1);
+        }
+
+        /* --- Bottom HUD (future use) --- */
+        .hud-bottom {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
     </style>
 </head>
 <body>
 
     <h1>Cyber Defence</h1>
-    <div class="game-container">
-        <canvas id="gameCanvas" width="1472" height="864"></canvas>
+
+    <div class="game-wrapper">
+        <div class="game-container">
+            <canvas id="gameCanvas" width="1472" height="864"></canvas>
+        </div>
+
+        <!-- HUD Overlay -->
+        <div class="hud-overlay">
+            <div class="hud-top">
+                <!-- LEFT: Wave Info -->
+                <div class="wave-info">WAVE: <span id="waveNumber">1</span></div>
+                <!-- RIGHT: Start Button -->
+                <button id="startWaveBtn">Start Wave</button>
+            </div>
+            <div class="hud-bottom">
+                <!-- Future: tower shop, stats, etc. -->
+            </div>
+        </div>
     </div>
+    
     <script src="waypoints.js"></script>
     <script src="main.js"></script>
 
