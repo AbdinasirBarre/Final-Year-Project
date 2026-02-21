@@ -48,3 +48,29 @@ Projectile;
 - Added projectiles class that shoots bullets
 - Bullets shoot from towers and damage enemy health
 - Enemy health reduces til 0 and is deleted
+
+##### 2026-02-20
+
+I have documented progress covering Weeks 1–2, which included finalising core gameplay mechanics and embedding cybersecurity principles. This reflects work already completed in the early stages of the project.
+
+The Map/Path: The network routing path from the outside Internet to your company's Internal Server.
+The Base (End of path): The Main Server / Database. If enemies reach here, you lose Data/Health.
+
+The "Towers" (Defences):
+
+Basic Tower (Current): Firewall - Shoots standard packets to block generic threats.
+Tower Idea: Traffic Controller - Specifically targets DDos attacks.
+Tower Idea: File Shredder - Slow firing rate, but each shot deals massive "critical" damage to Ransomware health.
+
+The "Enemies" (Threats):
+
+Basic Enemy (Current): Malware / Virus - Standard speed and health.
+Enemy Idea: DDoS Attack - Swarm of very fast, very low health enemies that try to overwhelm your firewalls.
+Enemy Idea: Ransomware - Very slow, extremely high health.
+
+For code changes I have:
+
+- A user interface that lets you start and count waves.
+- Implemented a start wave button that spawns enemies in
+- A wave counter that tells you how many waves you are on.
+- Made the towers larger than the enemies.
