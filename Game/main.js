@@ -19,6 +19,25 @@ let gameInitialized = false;
 let waveActive = false;
 let waveNumber = 1;
 
+// --- Currency ---
+let currency = 150;
+const TOWER_COST = 50;
+const ENEMY_REWARD = 20;
+
+function updateCurrencyDisplay() {
+    currencyAmountEl.textContent = currency;
+}
+
+// --- Currency Warning ---
+let warningTimeout = null;
+function showCurrencyWarning() {
+    currencyWarningEl.classList.add('show');
+    if (warningTimeout) clearTimeout(warningTimeout);
+    warningTimeout = setTimeout(() => {
+        currencyWarningEl.classList.remove('show');
+    }, 1500);
+}
+
 // --- Mouse Tracking ---
 const mouse = {
     x: undefined,
@@ -271,6 +290,7 @@ class Tower {
 }
 
 
+// --- Enemy Class (60x60) ---
 class Enemy {
     constructor({ position = { x: 0, y: 0 }}) {
         this.position = position;
@@ -323,6 +343,25 @@ class Enemy {
     }
 }
 
+// --- Currency Popup (floating +20 text) ---
+function spawnCurrencyPopup(x, y) {
+    const gameWrapper = document.querySelector('.game-wrapper');
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = rect.width / canvas.width;
+    const scaleY = rect.height / canvas.height;
+
+    const popup = document.createElement('div');
+    popup.className = 'currency-popup';
+    popup.textContent = `+${ENEMY_REWARD} ⚡`;
+    popup.style.left = `${x * scaleX}px`;
+    popup.style.top = `${y * scaleY}px`;
+    gameWrapper.appendChild(popup);
+
+    setTimeout(() => {
+        popup.remove();
+    }, 1000);
+}
+
 // --- Enemy Spawning ---
 function initEnemies() {
     if (waypoints.length === 0) return;
@@ -371,6 +410,13 @@ function animate() {
     for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
         e.update();
+        if (e.health <= 0) {
+            // Award currency
+            currency += ENEMY_REWARD;
+            updateCurrencyDisplay();
+            spawnCurrencyPopup(e.center.x, e.center.y);
+            enemies.splice(i, 1);
+        }
     }
 
     // 6. Check if wave is complete
