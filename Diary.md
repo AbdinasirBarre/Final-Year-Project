@@ -49,28 +49,93 @@ Projectile;
 - Bullets shoot from towers and damage enemy health
 - Enemy health reduces til 0 and is deleted
 
-##### 2026-02-20
+#### 2026-02-20
+##### Weeks 1 – 2 Milestone: Finalising Core Gameplay Mechanics
 
-I have documented progress covering Weeks 1–2, which included finalising core gameplay mechanics and embedding cybersecurity principles. This reflects work already completed in the early stages of the project.
+**Planned (from Term 2 Plan):**
+- Finalise core gameplay mechanics and game loop.
+- Confirm which cybersecurity principles will be embedded in gameplay (e.g., reacting to attacks, recognising threats, defensive decision-making).
 
-The Map/Path: The network routing path from the outside Internet to your company's Internal Server.
-The Base (End of path): The Main Server / Database. If enemies reach here, you lose Data/Health.
+**Note on timing:**
+This work was completed later than originally scheduled in my Term 2 plan. The delay was due to time management difficulties identified in my Term 1 retrospective. I am now working to close this gap and bring the project back on track.
 
-The "Towers" (Defences):
+**Completed:**
+- Finalised the game's core cybersecurity metaphor:
+  - The Map/Path represents a network routing path from the outside Internet to an Internal Server.
+  - The Base (end of path) represents the Main Server/Database — if enemies reach it, the player loses 
+    Data/Health.
 
-Basic Tower (Current): Firewall - Shoots standard packets to block generic threats.
-Tower Idea: Traffic Controller - Specifically targets DDos attacks.
-Tower Idea: File Shredder - Slow firing rate, but each shot deals massive "critical" damage to Ransomware health.
+- Defined tower types as real-world security defences:
+  - Firewall (Basic Tower): Blocks generic threats
+  - Traffic Controller (Planned): Targets DDoS attacks
+  - File Shredder (Planned): High damage vs Ransomware
 
-The "Enemies" (Threats):
+- Defined enemy types as real-world cyber threats:
+  - Malware/Virus (Basic): Standard speed and health
+  - DDoS Attack (Planned): Fast swarm, low health
+  - Ransomware (Planned): Slow, extremely high health
 
-Basic Enemy (Current): Malware / Virus - Standard speed and health.
-Enemy Idea: DDoS Attack - Swarm of very fast, very low health enemies that try to overwhelm your firewalls.
-Enemy Idea: Ransomware - Very slow, extremely high health.
+- Implemented UI elements:
+  - Start wave button that spawns enemies
+  - Wave counter displaying current wave number
+  - Adjusted tower/enemy size ratio for clarity
 
-For code changes I have:
+**Link to project objectives:**
+This work directly addresses the plan's goal of confirming which cybersecurity principles will be embedded in gameplay. Each tower and enemy type is designed to teach players about a specific real-world threat and its corresponding defence, supporting the project's aim of teaching cybersecurity through gameplay rather than theory alone.
 
-- A user interface that lets you start and count waves.
-- Implemented a start wave button that spawns enemies in
-- A wave counter that tells you how many waves you are on.
-- Made the towers larger than the enemies.
+**Deviations from plan:**
+- Milestone delivered behind original schedule due to time management issues.
+- Tower and enemy variety were designed but not yet implemented in code. Implementation deferred to the Weeks 3–4 milestone.
+
+**Next steps:**
+Begin Weeks 3–4 milestone: implement core game systems and integrate cybersecurity mechanics requiring player responses.
+
+#### 2026-02-22 
+##### Weeks 3–4 Milestone (In Progress): Core Systems and Cybersecurity Mechanics
+
+
+**Planned (from Term 2 Plan):**
+
+- Implement core game systems using HTML, CSS, and JavaScript.
+- Begin integrating cybersecurity mechanics that require player responses to simulated attacks.
+  
+
+**Note on timing:**
+
+This milestone is being worked on behind the original schedule. I am prioritising steady, consistent progress to recover lost time.
+
+**Completed so far:**
+
+**Gameplay and Cybersecurity Mechanics:**
+
+- Added fixed tower placement points representing key network defence locations.
+- Restricted tower placement to strategic points to mirror real-world network architecture.
+- Implemented a currency (energy) system to simulate limited defensive resources.
+- Each tower costs energy to place.
+- Prevented placement when the player has insufficient energy.
+- Rewarded energy on enemy defeat, simulating resource recovery from blocked attacks.
+
+**Player Feedback and Usability:**
+
+- Added visual hover feedback for valid and invalid placement.
+- Displayed a warning when energy is insufficient.
+- Added floating currency indicators on enemy defeat.    
+
+**Still to complete for this milestone:**
+
+- Implement additional tower types (Traffic Controller, File Shredder) to represent different defence strategies.
+- Implement additional enemy types (DDoS swarm, Ransomware) to represent distinct cyber threats.    
+- Ensure each new unit clearly teaches a different cybersecurity principle through gameplay.
+
+**Link to project objectives:**
+
+The completed features address the plan’s goal of integrating cybersecurity mechanics requiring player responses. Restricted placement teaches that defences must be positioned strategically, reflecting real-world firewall deployment. The energy system mirrors real budget constraints security teams face, requiring active defensive decision-making.
+
+**Deviations from plan:**
+
+- Core placement and resource systems are complete.
+- Tower and enemy variety remain outstanding and will be completed as part of ongoing work on this milestone.
+
+**Next steps:**
+
+Continue Weeks 3–4 milestone work by implementing the remaining tower and enemy types to establish at least 2–3 distinct cybersecurity scenarios within gameplay.

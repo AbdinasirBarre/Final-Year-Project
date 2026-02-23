@@ -2,6 +2,8 @@ const canvas = document.getElementById('gameCanvas');
 const c = canvas.getContext('2d');
 const startWaveBtn = document.getElementById('startWaveBtn');
 const waveNumberEl = document.getElementById('waveNumber');
+const currencyAmountEl = document.getElementById('currencyAmount');
+const currencyWarningEl = document.getElementById('currencyWarning');
 
 // --- Image Loading ---
 const image = new Image();
@@ -12,9 +14,29 @@ let waypoints = [];
 let enemies = [];
 let towers = [];      
 let projectiles = [];
+let placementSpots = [];
 let gameInitialized = false;
 let waveActive = false;
 let waveNumber = 1;
+
+// --- Currency ---
+let currency = 150;
+const TOWER_COST = 50;
+const ENEMY_REWARD = 20;
+
+function updateCurrencyDisplay() {
+    currencyAmountEl.textContent = currency;
+}
+
+// --- Currency Warning ---
+let warningTimeout = null;
+function showCurrencyWarning() {
+    currencyWarningEl.classList.add('show');
+    if (warningTimeout) clearTimeout(warningTimeout);
+    warningTimeout = setTimeout(() => {
+        currencyWarningEl.classList.remove('show');
+    }, 1500);
+}
 
 // --- Mouse Tracking ---
 const mouse = {
@@ -30,13 +52,108 @@ window.addEventListener('mousemove', (event) => {
     mouse.y = (event.clientY - rect.top) * scaleY;
 });
 
-// --- Click to Place Tower ---
+// --- Tower Placement Spot Positions ---
+const PLACEMENT_POSITIONS = [
+    { x: 190, y: 610 },
+    { x: 450, y: 225 },
+    { x: 670, y: 610 },
+    { x: 1008, y: 190 },
+    { x: 1200, y: 600 }
+];
+
+// --- Placement Spot Class ---
+class PlacementSpot {
+    constructor({ position }) {
+        this.position = position;
+        this.width = 75;
+        this.height = 75;
+        this.center = {
+            x: this.position.x - this.width / 2,
+            y: this.position.y - this.height / 2
+        };
+        this.occupied = false;
+        this.hovered = false;
+    }
+
+    // Check if a point is inside this spot
+    contains(px, py) {
+        return (
+            px >= this.center.x &&
+            px <= this.center.x + this.width &&
+            py >= this.center.y &&
+            py <= this.center.y + this.height
+        );
+    }
+
+    draw() {
+        if (this.occupied) return; // Don't draw if tower is already here
+
+        c.save();
+
+        if (this.hovered) {
+            // Highlighted state
+            if (currency >= TOWER_COST) {
+                c.fillStyle = 'rgba(0, 200, 100, 0.3)';
+                c.strokeStyle = 'rgba(0, 200, 100, 0.8)';
+            } else {
+                c.fillStyle = 'rgba(200, 50, 50, 0.3)';
+                c.strokeStyle = 'rgba(200, 50, 50, 0.8)';
+            }
+            c.lineWidth = 2;
+            c.fillRect(this.center.x, this.center.y, this.width, this.height);
+            c.strokeRect(this.center.x, this.center.y, this.width, this.height);
+
+            // Cost label
+            c.fillStyle = currency >= TOWER_COST ? '#00FF88' : '#FF5555';
+            c.font = 'bold 14px "Chakra Petch", monospace';
+            c.textAlign = 'center';
+            c.textBaseline = 'bottom';
+            c.fillText(`⚡${TOWER_COST}`, this.position.x, this.center.y - 5);
+        } else {
+            // Default empty state — subtle dashed outline
+            c.setLineDash([6, 4]);
+            c.strokeStyle = 'rgba(0, 0, 0, 0.3)';
+            c.lineWidth = 2;
+            c.strokeRect(this.center.x, this.center.y, this.width, this.height);
+            c.setLineDash([]);
+        }
+
+        c.restore();
+    }
+
+    update() {
+        if (!this.occupied) {
+            this.hovered = this.contains(mouse.x, mouse.y);
+        }
+        this.draw();
+    }
+}
+
+// --- Click to Place Tower on Spots ---
 canvas.addEventListener('click', () => {
     if (!gameInitialized || !mouse.x) return;
 
-    towers.push(new Tower({
-        position: { x: mouse.x, y: mouse.y }
-    }));
+    for (const spot of placementSpots) {
+        if (spot.occupied) continue;
+        if (!spot.contains(mouse.x, mouse.y)) continue;
+
+        // Found a valid spot being clicked
+        if (currency < TOWER_COST) {
+            showCurrencyWarning();
+            return;
+        }
+
+        // Deduct cost and place tower
+        currency -= TOWER_COST;
+        updateCurrencyDisplay();
+        spot.occupied = true;
+
+        towers.push(new Tower({
+            position: { x: spot.position.x, y: spot.position.y }
+        }));
+
+        return;
+    }
 });
 
 // --- Start Wave Button ---
@@ -173,6 +290,7 @@ class Tower {
 }
 
 
+// --- Enemy Class (60x60) ---
 class Enemy {
     constructor({ position = { x: 0, y: 0 }}) {
         this.position = position;
@@ -225,6 +343,25 @@ class Enemy {
     }
 }
 
+// --- Currency Popup (floating +20 text) ---
+function spawnCurrencyPopup(x, y) {
+    const gameWrapper = document.querySelector('.game-wrapper');
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = rect.width / canvas.width;
+    const scaleY = rect.height / canvas.height;
+
+    const popup = document.createElement('div');
+    popup.className = 'currency-popup';
+    popup.textContent = `+${ENEMY_REWARD} ⚡`;
+    popup.style.left = `${x * scaleX}px`;
+    popup.style.top = `${y * scaleY}px`;
+    gameWrapper.appendChild(popup);
+
+    setTimeout(() => {
+        popup.remove();
+    }, 1000);
+}
+
 // --- Enemy Spawning ---
 function initEnemies() {
     if (waypoints.length === 0) return;
@@ -250,12 +387,17 @@ function animate() {
     // 1. Draw Map
     c.drawImage(image, 0, 0);
 
-    // 2. Update Towers
+    // 2. Draw Placement Spots (under towers)
+    placementSpots.forEach(spot => {
+        spot.update();
+    });
+
+    // 3. Update Towers
     towers.forEach(tower => {
         tower.update();
     });
 
-    // 3. Update Projectiles
+    // 4. Update Projectiles
     for (let i = projectiles.length - 1; i >= 0; i--) {
         const p = projectiles[i];
         p.update();
@@ -264,16 +406,20 @@ function animate() {
         }
     }
 
-    // 4. Update Enemies
+    // 5. Update Enemies
     for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
         e.update();
         if (e.health <= 0) {
+            // Award currency
+            currency += ENEMY_REWARD;
+            updateCurrencyDisplay();
+            spawnCurrencyPopup(e.center.x, e.center.y);
             enemies.splice(i, 1);
         }
     }
 
-    // 5. Check if wave is complete
+    // 6. Check if wave is complete
     if (waveActive && enemies.length === 0) {
         waveActive = false;
         waveNumber++;
@@ -287,6 +433,14 @@ function animate() {
 function init() {
     waypoints = Waypoints; 
     gameInitialized = true;
+
+    // Create placement spots
+    PLACEMENT_POSITIONS.forEach(pos => {
+        placementSpots.push(new PlacementSpot({
+            position: { x: pos.x, y: pos.y }
+        }));
+    });
+
     animate();
 }
 
