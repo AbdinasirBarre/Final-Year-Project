@@ -49,9 +49,9 @@ Projectile;
 - Bullets shoot from towers and damage enemy health
 - Enemy health reduces til 0 and is deleted
 
-#### 2026-02-20
-##### Weeks 1 – 2 Milestone: Finalising Core Gameplay Mechanics
 
+#### Weeks 1 – 2 Milestone: Finalising Core Gameplay Mechanics
+##### 20-02-2026
 **Planned (from Term 2 Plan):**
 - Finalise core gameplay mechanics and game loop.
 - Confirm which cybersecurity principles will be embedded in gameplay (e.g., reacting to attacks, recognising threats, defensive decision-making).
@@ -90,9 +90,9 @@ This work directly addresses the plan's goal of confirming which cybersecurity p
 **Next steps:**
 Begin Weeks 3–4 milestone: implement core game systems and integrate cybersecurity mechanics requiring player responses.
 
-#### 2026-02-22 
-##### Weeks 3–4 Milestone (In Progress): Core Systems and Cybersecurity Mechanics
 
+#### Weeks 3–4 Milestone (In Progress): Core Systems and Cybersecurity Mechanics
+##### 22-02-2026
 
 **Planned (from Term 2 Plan):**
 
@@ -139,3 +139,16 @@ The completed features address the plan’s goal of integrating cybersecurity me
 **Next steps:**
 
 Continue Weeks 3–4 milestone work by implementing the remaining tower and enemy types to establish at least 2–3 distinct cybersecurity scenarios within gameplay.
+
+##### 24-02-26
+Health and Game Over System:
+- Implemented a 5-point health system representing the server's security layers.
+- Each enemy that reaches the end of the network path (the Main Server) deals one point of damage, simulating a successful breach past the player's defences.
+- When all 5 health points are lost, the game ends and displays a critical failure screen:
+  - "Server Infiltrated"
+  - "All security layers have been breached."
+  - "[ CRITICAL SYSTEM FAILURE ]"
+  - A "Restart Defence" button allows the player to retry.
+
+**Link to project objectives:**
+This mechanic reinforces the cybersecurity principle that defence is not binary. Systems can withstand some attacks but will eventually fail if too many threats bypass security measures. The 5-point health system teaches players that every missed threat has a cumulative cost, mirroring real-world scenarios where repeated security breaches degrade system integrity until total compromise occurs. The language used in the game over screen ("Server Infiltrated", "security layers breached", "CRITICAL SYSTEM FAILURE") deliberately exposes players to real cybersecurity terminology.
