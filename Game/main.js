@@ -4,6 +4,7 @@ const startWaveBtn = document.getElementById('startWaveBtn');
 const waveNumberEl = document.getElementById('waveNumber');
 const currencyAmountEl = document.getElementById('currencyAmount');
 const currencyWarningEl = document.getElementById('currencyWarning');
+const healthContainer = document.getElementById('healthContainer');
 
 // --- Image Loading ---
 const image = new Image();
@@ -18,6 +19,33 @@ let placementSpots = [];
 let gameInitialized = false;
 let waveActive = false;
 let waveNumber = 1;
+
+// --- Health ---
+const MAX_HEALTH = 5;
+let health = MAX_HEALTH;
+
+function updateHealthDisplay() {
+    const hearts = healthContainer.querySelectorAll('.heart');
+    hearts.forEach((heart, i) => {
+        if (i < health) {
+            heart.classList.add('active');
+        } else {
+            heart.classList.remove('active');
+        }
+    });
+}
+
+function loseHealth() {
+    const hearts = healthContainer.querySelectorAll('.heart');
+    if (health > 0) {
+        const lostHeart = hearts[health - 1];
+        lostHeart.classList.add('hit');
+        setTimeout(() => lostHeart.classList.remove('hit'), 500);
+    }
+
+    health--;
+    updateHealthDisplay();
+}
 
 // --- Currency ---
 let currency = 150;
@@ -324,6 +352,7 @@ class Enemy {
         if (this.waypointIndex >= waypoints.length) {
             if (!this.reachedEnd) {
                 this.reachedEnd = true;
+                loseHealth();
             }
             return; 
         }
