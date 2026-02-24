@@ -302,7 +302,8 @@ class Enemy {
             x: this.position.x + this.width / 2,
             y: this.position.y + this.height / 2
         };
-        this.velocity = 1.5; 
+        this.velocity = 1.5;
+        this.reachedEnd = false;  
     }
     
     draw() {
@@ -321,6 +322,9 @@ class Enemy {
         this.draw();
         
         if (this.waypointIndex >= waypoints.length) {
+            if (!this.reachedEnd) {
+                this.reachedEnd = true;
+            }
             return; 
         }
         const target = waypoints[this.waypointIndex]; 
@@ -406,18 +410,25 @@ function animate() {
         }
     }
 
-    // 5. Update Enemies
-    for (let i = enemies.length - 1; i >= 0; i--) {
-        const e = enemies[i];
-        e.update();
-        if (e.health <= 0) {
-            // Award currency
-            currency += ENEMY_REWARD;
-            updateCurrencyDisplay();
-            spawnCurrencyPopup(e.center.x, e.center.y);
-            enemies.splice(i, 1);
-        }
+   // 5. Update Enemies
+   for (let i = enemies.length - 1; i >= 0; i--) {
+    const e = enemies[i];
+    e.update();
+
+    if (e.health <= 0) {
+        // Award currency
+        currency += ENEMY_REWARD;
+        updateCurrencyDisplay();
+        spawnCurrencyPopup(e.center.x, e.center.y);
+        enemies.splice(i, 1);
+        continue; // Add continue to skip the next check
     }
+
+    // Add this check to remove breached enemies
+    if (e.reachedEnd) {
+        enemies.splice(i, 1);
+    }
+}
 
     // 6. Check if wave is complete
     if (waveActive && enemies.length === 0) {
