@@ -40,17 +40,14 @@ function updateHealthDisplay() {
 
 function loseHealth() {
     if (gameOver) return;
-
     const hearts = healthContainer.querySelectorAll('.heart');
     if (health > 0) {
         const lostHeart = hearts[health - 1];
         lostHeart.classList.add('hit');
         setTimeout(() => lostHeart.classList.remove('hit'), 500);
     }
-
     health--;
     updateHealthDisplay();
-
     if (health <= 0) {
         triggerGameOver();
     }
@@ -66,7 +63,6 @@ function triggerGameOver() {
 }
 
 function restartGame() {
-    // Reset all state except gameOver (delayed below)
     health = MAX_HEALTH;
     updateHealthDisplay();
     currency = 150;
@@ -89,7 +85,6 @@ function restartGame() {
     startWaveBtn.textContent = 'Start Wave';
     gameOverOverlay.classList.remove('show');
 
-    // Delay gameOver = false so canvas click doesn't fire on same frame
     setTimeout(() => {
         gameOver = false;
     }, 50);
@@ -102,7 +97,6 @@ restartBtn.addEventListener('click', () => {
 // --- Currency ---
 let currency = 150;
 const TOWER_COST = 50;
-const ENEMY_REWARD = 20;
 
 function updateCurrencyDisplay() {
     currencyAmountEl.textContent = currency;
@@ -127,7 +121,6 @@ window.addEventListener('mousemove', (event) => {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
-    
     mouse.x = (event.clientX - rect.left) * scaleX;
     mouse.y = (event.clientY - rect.top) * scaleY;
 });
@@ -140,6 +133,73 @@ const PLACEMENT_POSITIONS = [
     { x: 1008, y: 190 },
     { x: 1200, y: 600 }
 ];
+
+// ============================
+// --- ENEMY TYPE DEFINITIONS ---
+// ============================
+const ENEMY_TYPES = {
+    basic: {
+        name: 'Malware',
+        label: 'M',
+        color: '#CC0000',
+        health: 150,
+        velocity: 1.5,
+        reward: 20
+    },
+    ddos: {
+        name: 'DDoS',
+        label: 'D',
+        color: '#E6C800',
+        health: 80,
+        velocity: 3,
+        reward: 25
+    },
+    ransomware: {
+        name: 'Ransomware',
+        label: 'R',
+        color: '#FF8C00',
+        health: 500,
+        velocity: 1.0,
+        reward: 50
+    }
+};
+
+// ============================
+// --- WAVE DEFINITIONS ---
+// ============================
+const WAVE_DATA = [
+    // Wave 1: Red only
+    [
+        { type: 'basic', count: 10 }
+    ],
+    // Wave 2: Red + Yellow (DDoS)
+    [
+        { type: 'ddos', count: 8 },
+        { type: 'basic', count: 6 }
+    ],
+    // Wave 3: Red + Yellow + Orange (Ransomware)
+    [
+        { type: 'ransomware', count: 3 },
+        { type: 'basic', count: 5 },
+        { type: 'ddos', count: 8 }
+    ]
+];
+
+// Get wave data, scaling for waves beyond the defined ones
+function getWaveData() {
+    const waveIndex = waveNumber - 1;
+    if (waveIndex < WAVE_DATA.length) {
+        return WAVE_DATA[waveIndex];
+    }
+    // Scale wave 3 template for endless waves
+    const extraWaves = waveIndex - WAVE_DATA.length + 1;
+    const scale = 1 + extraWaves * 0.35;
+    return WAVE_DATA[WAVE_DATA.length - 1].map(group => ({
+        type: group.type,
+        count: Math.ceil(group.count * scale)
+    }));
+}
+
 
 // --- Placement Spot Class ---
 class PlacementSpot {
@@ -166,9 +226,7 @@ class PlacementSpot {
 
     draw() {
         if (this.occupied) return;
-
         c.save();
-
         if (this.hovered) {
             if (currency >= TOWER_COST) {
                 c.fillStyle = 'rgba(0, 200, 100, 0.3)';
@@ -180,7 +238,6 @@ class PlacementSpot {
             c.lineWidth = 2;
             c.fillRect(this.center.x, this.center.y, this.width, this.height);
             c.strokeRect(this.center.x, this.center.y, this.width, this.height);
-
             c.fillStyle = currency >= TOWER_COST ? '#00FF88' : '#FF5555';
             c.font = 'bold 14px "Chakra Petch", monospace';
             c.textAlign = 'center';
@@ -193,7 +250,6 @@ class PlacementSpot {
             c.strokeRect(this.center.x, this.center.y, this.width, this.height);
             c.setLineDash([]);
         }
-
         c.restore();
     }
 
@@ -208,24 +264,19 @@ class PlacementSpot {
 // --- Click to Place Tower on Spots ---
 canvas.addEventListener('click', () => {
     if (!gameInitialized || !mouse.x || gameOver) return;
-
     for (const spot of placementSpots) {
         if (spot.occupied) continue;
         if (!spot.contains(mouse.x, mouse.y)) continue;
-
         if (currency < TOWER_COST) {
             showCurrencyWarning();
             return;
         }
-
         currency -= TOWER_COST;
         updateCurrencyDisplay();
         spot.occupied = true;
-
         towers.push(new Tower({
             position: { x: spot.position.x, y: spot.position.y }
         }));
-
         return;
     }
 });
@@ -262,19 +313,15 @@ class Projectile {
 
     update() {
         this.draw();
-        
         const yDistance = this.target.center.y - this.position.y;
         const xDistance = this.target.center.x - this.position.x;
         const angle = Math.atan2(yDistance, xDistance);
-        
         this.position.x += Math.cos(angle) * this.velocity;
         this.position.y += Math.sin(angle) * this.velocity;
-        
         const distance = Math.sqrt(
             (this.position.x - this.target.center.x) ** 2 +
             (this.position.y - this.target.center.y) ** 2
         );
-        
         if (distance < this.radius + this.target.width / 2) {
             this.target.health -= this.damage;
             this.radius = -1;
@@ -305,9 +352,7 @@ class Tower {
         } else {
             c.fillStyle = '#444'; 
         }
-
         c.fillRect(this.center.x, this.center.y, this.width, this.height);
-        
         c.beginPath();
         c.arc(this.position.x, this.position.y, this.range, 0, Math.PI * 2);
         if (this.target) {
@@ -337,11 +382,7 @@ class Tower {
 
     update() {
         this.draw();
-        
-        if (this.fireCooldown > 0) {
-            this.fireCooldown--;
-        }
-
+        if (this.fireCooldown > 0) this.fireCooldown--;
         if (!this.target || this.target.health <= 0) {
             this.findTarget();
         } else {
@@ -349,11 +390,8 @@ class Tower {
                 (this.position.x - this.target.center.x) ** 2 +
                 (this.position.y - this.target.center.y) ** 2
             );
-            if (distance > this.range) {
-                this.target = null; 
-            }
+            if (distance > this.range) this.target = null;
         }
-
         if (this.target && this.fireCooldown <= 0) {
             projectiles.push(new Projectile({
                 position: { x: this.position.x, y: this.position.y },
@@ -365,31 +403,64 @@ class Tower {
 }
 
 
-// --- Enemy Class (60x60) ---
+// ============================
+// --- ENEMY CLASS (MULTI-TYPE) ---
+// ============================
 class Enemy {
-    constructor({ position = { x: 0, y: 0 }}) {
+    constructor({ position = { x: 0, y: 0 }, type = 'basic' }) {
+        const config = ENEMY_TYPES[type];
+        this.type = type;
         this.position = position;
         this.width = 60;
         this.height = 60;
         this.waypointIndex = 0;
-        this.health = 100;
+        this.maxHealth = config.health;
+        this.health = config.health;
+        this.velocity = config.velocity;
+        this.color = config.color;
+        this.reward = config.reward;
+        this.label = config.label;
+        this.name = config.name;
         this.center = {
             x: this.position.x + this.width / 2,
             y: this.position.y + this.height / 2
         };
-        this.velocity = 1.5;
         this.reachedEnd = false;
     }
     
     draw() {
-        c.fillStyle = 'red'; 
+        // Enemy body
+        c.fillStyle = this.color;
         c.fillRect(this.position.x, this.position.y, this.width, this.height);
-        
+
+        // Border
+        c.strokeStyle = 'rgba(0, 0, 0, 0.4)';
+        c.lineWidth = 2;
+        c.strokeRect(this.position.x, this.position.y, this.width, this.height);
+
+        // Type label
+        c.save();
+        c.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        c.font = 'bold 22px "Chakra Petch", monospace';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(this.label, this.center.x, this.center.y);
+        c.restore();
+
+        // Health bar background
         c.fillStyle = 'black';
         c.fillRect(this.position.x, this.position.y - 15, this.width, 10);
-        
-        c.fillStyle = '#00FF00';
-        const healthWidth = (this.width * this.health) / 100;
+
+        // Health bar fill — color based on percentage
+        const healthPercent = this.health / this.maxHealth;
+        if (healthPercent > 0.6) {
+            c.fillStyle = '#00FF00';
+        } else if (healthPercent > 0.3) {
+            c.fillStyle = '#FFFF00';
+        } else {
+            c.fillStyle = '#FF0000';
+        }
+        const healthWidth = (this.width * this.health) / this.maxHealth;
         c.fillRect(this.position.x, this.position.y - 15, healthWidth > 0 ? healthWidth : 0, 10);
     }
 
@@ -424,7 +495,7 @@ class Enemy {
 }
 
 // --- Currency Popup ---
-function spawnCurrencyPopup(x, y) {
+function spawnCurrencyPopup(x, y, amount) {
     const gameWrapper = document.querySelector('.game-wrapper');
     const rect = canvas.getBoundingClientRect();
     const scaleX = rect.width / canvas.width;
@@ -432,7 +503,7 @@ function spawnCurrencyPopup(x, y) {
 
     const popup = document.createElement('div');
     popup.className = 'currency-popup';
-    popup.textContent = `+${ENEMY_REWARD} ⚡`;
+    popup.textContent = `+${amount} ⚡`;
     popup.style.left = `${x * scaleX}px`;
     popup.style.top = `${y * scaleY}px`;
     gameWrapper.appendChild(popup);
@@ -440,20 +511,27 @@ function spawnCurrencyPopup(x, y) {
     setTimeout(() => popup.remove(), 1000);
 }
 
-// --- Enemy Spawning ---
+// --- Enemy Spawning (Wave-Based) ---
 function initEnemies() {
     if (waypoints.length === 0) return;
     const startX = waypoints[0].x;
     const startY = waypoints[0].y;
-    enemies.length = 0; 
-    for (let i = 1; i < 10; i++){
-        const staggerX = i * 150; 
-        enemies.push(new Enemy({
-            position: {
-                x: startX - staggerX, 
-                y: startY              
-            } 
-        }));
+    enemies.length = 0;
+
+    const wave = getWaveData();
+    let offset = 0;
+
+    for (const group of wave) {
+        for (let i = 0; i < group.count; i++) {
+            offset++;
+            enemies.push(new Enemy({
+                position: {
+                    x: startX - offset * 100,
+                    y: startY
+                },
+                type: group.type
+            }));
+        }
     }
 }
 
@@ -494,9 +572,9 @@ function animate() {
         e.update();
 
         if (e.health <= 0) {
-            currency += ENEMY_REWARD;
+            currency += e.reward;
             updateCurrencyDisplay();
-            spawnCurrencyPopup(e.center.x, e.center.y);
+            spawnCurrencyPopup(e.center.x, e.center.y, e.reward);
             enemies.splice(i, 1);
             continue;
         }
