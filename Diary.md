@@ -129,7 +129,7 @@ This milestone is being worked on behind the original schedule. I am prioritisin
 
 **Link to project objectives:**
 
-The completed features address the plan’s goal of integrating cybersecurity mechanics requiring player responses. Restricted placement teaches that defences must be positioned strategically, reflecting real-world firewall deployment. The energy system mirrors real budget constraints security teams face, requiring active defensive decision-making.
+The completed features address the plan’s goal of integrating cybersecurity mechanics requiring player responses. Restricted placement teaches that defences must be positioned strategically, reflecting real world firewall deployment. The energy system mirrors real budget constraints security teams face, requiring active defensive decision making.
 
 **Deviations from plan:**
 
@@ -142,7 +142,7 @@ Continue Weeks 3–4 milestone work by implementing the remaining tower and enem
 
 ##### 24-02-26
 Health and Game Over System:
-- Implemented a 5-point health system representing the server's security layers.
+- Implemented a 5 point health system representing the server's security layers.
 - Each enemy that reaches the end of the network path (the Main Server) deals one point of damage, simulating a successful breach past the player's defences.
 - When all 5 health points are lost, the game ends and displays a critical failure screen:
   - "Server Infiltrated"
@@ -151,4 +151,34 @@ Health and Game Over System:
   - A "Restart Defence" button allows the player to retry.
 
 **Link to project objectives:**
-This mechanic reinforces the cybersecurity principle that defence is not binary. Systems can withstand some attacks but will eventually fail if too many threats bypass security measures. The 5-point health system teaches players that every missed threat has a cumulative cost, mirroring real-world scenarios where repeated security breaches degrade system integrity until total compromise occurs. The language used in the game over screen ("Server Infiltrated", "security layers breached", "CRITICAL SYSTEM FAILURE") deliberately exposes players to real cybersecurity terminology.
+This milestone directly embeds core cybersecurity principles into the game's failure state:
+
+- System Resilience: Reinforces the principle that defence is not binary. Systems can withstand limited attacks, but will eventually fail if perimeter security measures are consistently bypassed.
+- Cumulative Impact of Breaches: The 5 point health system teaches players that every missed threat has a compounding cost. This mirrors how repeated real world breaches slowly degrade system integrity until total compromise occurs.
+- Industry Terminology Exposure: The Game Over screen deliberately utilises authentic incident response phrasing (e.g., "Server Infiltrated," "Critical System Failure") to familiarise players with real world cybersecurity language.
+
+##### 25-02-26
+Enemy Types and Wave System:
+
+- Implemented three distinct enemy types representing real world cyber threats:
+  - Malware (Red) – 150 health, 1.5 speed, 20 reward
+  - DDoS (Yellow) – 80 health, 2.5 speed, 10 reward
+  - Ransomware (Orange) – 300 health, 1.0 speed, 50 reward
+- Each enemy displays a type identifier (M / D / R) for now to differentiate the threats.
+- Added colour-changing health bars (green → yellow → red) to visually communicate remaining threat strength.
+- Designed a structured wave system to progressively introduce threats:
+  - Wave 1: 10 Malware (introduces basic threat response)
+  - Wave 2: 6 Malware + 8 DDoS (introduces fast swarm attacks)
+  - Wave 3: 5 Malware + 8 DDoS + 3 Ransomware (introduces high-resilience threats)
+- Implemented a `getWaveData()` function to dynamically return wave compositions.
+- Added scaling beyond Wave 3 (+35% enemies per wave) to support increasing difficulty and extended gameplay.
+- Updated the reward system so each enemy drops currency based on its difficulty.
+- Modified `spawnCurrencyPopup` to display the correct reward value per enemy defeated.
+
+**Link to project objectives:**
+This milestone directly embeds core cybersecurity principles into the game mechanics:
+
+- Threat Classification: Players must visually identify and differentiate between common attack vectors (Malware, DDoS, and Ransomware).
+- Real-World Attack Patterns: Enemy behaviors mirror actual cyber threats. DDoS enemies overwhelm through speed and volume, whereas Ransomware acts as a slow, highly resilient threat.
+- Evolving Threat Landscape: The progressive wave system demonstrates how real-world attacks escalate from isolated incidents to complex, multi-vector campaigns.
+- Resource Management: The dynamic reward system teaches incident response prioritisation, illustrating that different threats require varying levels of mitigation effort and financial budget.
