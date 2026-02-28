@@ -157,28 +157,74 @@ This milestone directly embeds core cybersecurity principles into the game's fai
 - Cumulative Impact of Breaches: The 5 point health system teaches players that every missed threat has a compounding cost. This mirrors how repeated real world breaches slowly degrade system integrity until total compromise occurs.
 - Industry Terminology Exposure: The Game Over screen deliberately utilises authentic incident response phrasing (e.g., "Server Infiltrated," "Critical System Failure") to familiarise players with real world cybersecurity language.
 
+#### Weeks 5–6 Milestone: Expanding Cybersecurity Scenarios and Improving Player Feedback
+
 ##### 25-02-26
-Enemy Types and Wave System:
 
-- Implemented three distinct enemy types representing real world cyber threats:
-  - Malware (Red) – 150 health, 1.5 speed, 20 reward
-  - DDoS (Yellow) – 80 health, 2.5 speed, 10 reward
-  - Ransomware (Orange) – 300 health, 1.0 speed, 50 reward
-- Each enemy displays a type identifier (M / D / R) for now to differentiate the threats.
-- Added colour-changing health bars (green → yellow → red) to visually communicate remaining threat strength.
-- Designed a structured wave system to progressively introduce threats:
-  - Wave 1: 10 Malware (introduces basic threat response)
-  - Wave 2: 6 Malware + 8 DDoS (introduces fast swarm attacks)
-  - Wave 3: 5 Malware + 8 DDoS + 3 Ransomware (introduces high-resilience threats)
-- Implemented a `getWaveData()` function to dynamically return wave compositions.
-- Added scaling beyond Wave 3 (+35% enemies per wave) to support increasing difficulty and extended gameplay.
-- Updated the reward system so each enemy drops currency based on its difficulty.
-- Modified `spawnCurrencyPopup` to display the correct reward value per enemy defeated.
+**Planned (from Term 2 Plan)**  
+- Expand cybersecurity scenarios to cover at least **2–3 principles**.  
+- Improve user interface and user feedback to clearly reflect **player decisions and consequences**.
 
-**Link to project objectives:**
-This milestone directly embeds core cybersecurity principles into the game mechanics:
+**Motivation**  
+This milestone focuses on shifting learning from passive knowledge to practical skill development, helping players learn how to react appropriately to cybersecurity threats.
 
-- Threat Classification: Players must visually identify and differentiate between common attack vectors (Malware, DDoS, and Ransomware).
-- Real-World Attack Patterns: Enemy behaviors mirror actual cyber threats. DDoS enemies overwhelm through speed and volume, whereas Ransomware acts as a slow, highly resilient threat.
-- Evolving Threat Landscape: The progressive wave system demonstrates how real-world attacks escalate from isolated incidents to complex, multi-vector campaigns.
-- Resource Management: The dynamic reward system teaches incident response prioritisation, illustrating that different threats require varying levels of mitigation effort and financial budget.
+**Note on Timing**  
+Due to delays, the Weeks 3–4 milestone ran over schedule. This work represents the completion of both the remaining Weeks 3–4 tasks and the Weeks 5–6 milestone goals, bringing the project back closer to the original plan.
+
+**Completed**
+
+**Advanced Cyber Threats**
+
+- Created an `ENEMY_TYPES` configuration dictionary storing distinct stats for three threat types:
+
+  | Threat     | Colour | Health | Speed | Reward |
+  |------------|--------|--------|-------|--------|
+  | Malware    | Red    | 100    | 1.5   | ⚡20    |
+  | DDoS       | Yellow | 80     | 2.5   | ⚡25    |
+  | Ransomware | Orange | 300    | 1.0   | ⚡50    |
+
+- Refactored the `Enemy` class to accept a type parameter and apply corresponding stats on creation.  
+- Each enemy displays a type letter (**M / D / R**) and colour-coded health bars that shift **green → yellow → red** as health drops.  
+- Implemented a `WAVE_DATA` system with structured waves:
+  - **Wave 1:** 10 Malware (malware threat introduction)  
+  - **Wave 2:** 6 Malware + 8 DDoS (introduces fast swarm)  
+  - **Wave 3:** 5 Malware + 8 DDoS + 3 Ransomware (introduces persistent high-health threat)  
+- Waves beyond 3 scale up by **+35% enemies**, allowing endless escalation.
+
+##### 28-02-26
+
+**Specialised Towers**
+
+- Created a `TOWER_TYPES` configuration dictionary storing distinct stats for three defence types:
+
+  | Tower              | Colour | Cost | Damage | Targets    |
+  |--------------------|--------|-----|--------|-------------|
+  | Firewall           | Blue   | ⚡40 | 20     | Malware     |
+  | Traffic Controller | Green  | ⚡50 | 10     | DDoS        |
+  | File Shredder      | Purple | ⚡70 | 60     | Ransomware  |
+
+- Implemented a contextual tower selection menu that appears when clicking a placement block, showing all three options with **name, cost, and target description**.  
+- Each tower displays a unique colour and a label letter (**F / T / S**) on the canvas.  
+- Implemented **exclusive targeting**, forcing players to deploy a mix of specialised defences.  
+- Tower options the player cannot afford are greyed out, have reduced opacity, and are unselectable.  
+- The menu closes when clicking elsewhere on the canvas.
+
+**Link to Project Objectives**
+
+1. **Threat Recognition and Classification**  
+   Players visually identify Malware, DDoS, and Ransomware through colour and labels.
+
+2. **Defence-in-Depth / Layered Security**  
+   No single defence counters all threats; multiple specialised defences are required.
+
+3. **Strategic Resource Allocation**  
+   Players must prioritise spending limited resources based on incoming threats.
+
+UI improvements (colour coding, labels, selection menus, greyed-out options, and dynamic health bars) ensure player decisions and consequences are clearly reflected on screen.
+
+**Deviations from Plan**  
+- Delivery was behind the original schedule due to accumulated delays from earlier milestones.  
+- The project now meets the Weeks 5–6 target by covering **three cybersecurity principles** through gameplay.
+
+**Next Steps**  
+- Consider adding educational pop-ups or tooltips between waves to explicitly name the cybersecurity concepts being demonstrated.
