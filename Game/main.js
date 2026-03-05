@@ -8,15 +8,28 @@ const gameOverOverlay = document.getElementById('gameOverOverlay');
 const restartBtn = document.getElementById('restartBtn');
 const healthContainer = document.getElementById('healthContainer');
 const towerMenu = document.getElementById('towerMenu');
+const towerManageMenu = document.getElementById('towerManageMenu');
+
+// Tower manage menu elements
+const tmSwatch = document.getElementById('tmSwatch');
+const tmName = document.getElementById('tmName');
+const tmLevel = document.getElementById('tmLevel');
+const tmStats = document.getElementById('tmStats');
+const upgradeOption = document.getElementById('upgradeOption');
+const upgradeLabel = document.getElementById('upgradeLabel');
+const upgradeStats = document.getElementById('upgradeStats');
+const upgradeCost = document.getElementById('upgradeCost');
+const sellOption = document.getElementById('sellOption');
+const sellRefund = document.getElementById('sellRefund');
 
 // --- Image Loading ---
 const image = new Image();
-image.src = "./img/Map.png";
+image.src = "./img/CyberMap.png";
 
 // --- State Management ---
-let waypoints = []; 
+let waypoints = [];
 let enemies = [];
-let towers = [];      
+let towers = [];
 let projectiles = [];
 let placementSpots = [];
 let gameInitialized = false;
@@ -24,8 +37,9 @@ let waveActive = false;
 let waveNumber = 1;
 let gameOver = false;
 
-// --- Tower Menu State ---
-let activeSpot = null; // The placement spot currently showing the menu
+// --- Menu State ---
+let activeSpot = null;
+let activeTower = null;
 
 // --- Health ---
 const MAX_HEALTH = 5;
@@ -34,11 +48,8 @@ let health = MAX_HEALTH;
 function updateHealthDisplay() {
     const hearts = healthContainer.querySelectorAll('.heart');
     hearts.forEach((heart, i) => {
-        if (i < health) {
-            heart.classList.add('active');
-        } else {
-            heart.classList.remove('active');
-        }
+        if (i < health) heart.classList.add('active');
+        else heart.classList.remove('active');
     });
 }
 
@@ -62,6 +73,7 @@ function triggerGameOver() {
     startWaveBtn.disabled = true;
     startWaveBtn.textContent = 'Game Over';
     closeTowerMenu();
+    closeTowerManageMenu();
     gameOverOverlay.classList.add('show');
 }
 
@@ -78,6 +90,7 @@ function restartGame() {
     projectiles.length = 0;
     placementSpots.length = 0;
     closeTowerMenu();
+    closeTowerManageMenu();
 
     PLACEMENT_POSITIONS.forEach(pos => {
         placementSpots.push(new PlacementSpot({
@@ -88,10 +101,7 @@ function restartGame() {
     startWaveBtn.disabled = false;
     startWaveBtn.textContent = 'Start Wave';
     gameOverOverlay.classList.remove('show');
-
-    setTimeout(() => {
-        gameOver = false;
-    }, 50);
+    setTimeout(() => { gameOver = false; }, 50);
 }
 
 restartBtn.addEventListener('click', () => restartGame());
@@ -102,9 +112,9 @@ let currency = 150;
 function updateCurrencyDisplay() {
     currencyAmountEl.textContent = currency;
     updateTowerMenuAffordability();
+    if (activeTower) updateTowerManageMenuContent();
 }
 
-// --- Currency Warning ---
 let warningTimeout = null;
 function showCurrencyWarning() {
     currencyWarningEl.classList.add('show');
@@ -125,7 +135,7 @@ window.addEventListener('mousemove', (event) => {
 });
 
 // ============================
-// --- TOWER TYPE DEFINITIONS ---
+// TOWER TYPE DEFINITIONS (with upgrade levels)
 // ============================
 const TOWER_TYPES = {
     firewall: {
@@ -133,46 +143,52 @@ const TOWER_TYPES = {
         label: 'F',
         color: '#CC0000',
         borderColor: '#FF3333',
-        targetType: 'malware',       // Only targets Malware
+        targetType: 'malware',
         cost: 40,
-        range: 175,
-        fireRate: 40,              // Normal speed
         projectileSpeed: 5,
-        projectileDamage: 20,
         projectileColor: '#FF4444',
-        projectileRadius: 5
+        projectileRadius: 5,
+        levels: [
+            { damage: 20, range: 175, fireRate: 40, upgradeCost: 0 },
+            { damage: 30, range: 190, fireRate: 35, upgradeCost: 30 },
+            { damage: 45, range: 210, fireRate: 28, upgradeCost: 50 }
+        ]
     },
     traffic: {
         name: 'Traffic Ctrl',
         label: 'T',
         color: '#B8A000',
         borderColor: '#E6C800',
-        targetType: 'ddos',        // Only targets DDoS
+        targetType: 'ddos',
         cost: 50,
-        range: 200,
-        fireRate: 20,              // Fast firing
-        projectileSpeed: 8,        // Fast projectiles
-        projectileDamage: 10,      // Less damage per hit
+        projectileSpeed: 8,
         projectileColor: '#FFEE55',
-        projectileRadius: 3
+        projectileRadius: 3,
+        levels: [
+            { damage: 10, range: 200, fireRate: 20, upgradeCost: 0 },
+            { damage: 15, range: 220, fireRate: 16, upgradeCost: 40 },
+            { damage: 22, range: 240, fireRate: 12, upgradeCost: 60 }
+        ]
     },
     shredder: {
         name: 'FileShredder',
         label: 'S',
         color: '#CC7000',
         borderColor: '#FF8C00',
-        targetType: 'ransomware',  // Only targets Ransomware
+        targetType: 'ransomware',
         cost: 70,
-        range: 160,
-        fireRate: 60,              // Slow firing
-        projectileSpeed: 3,        // Slow projectiles
-        projectileDamage: 60,      // High damage per hit
+        projectileSpeed: 3,
         projectileColor: '#FF8C00',
-        projectileRadius: 7
+        projectileRadius: 7,
+        levels: [
+            { damage: 60, range: 160, fireRate: 60, upgradeCost: 0 },
+            { damage: 85, range: 180, fireRate: 52, upgradeCost: 50 },
+            { damage: 120, range: 200, fireRate: 42, upgradeCost: 80 }
+        ]
     }
 };
 
-// --- Tower Placement Spot Positions ---
+// --- Placement Positions ---
 const PLACEMENT_POSITIONS = [
     { x: 190, y: 610 },
     { x: 450, y: 225 },
@@ -182,37 +198,25 @@ const PLACEMENT_POSITIONS = [
 ];
 
 // ============================
-// --- ENEMY TYPE DEFINITIONS ---
+// ENEMY TYPE DEFINITIONS
 // ============================
 const ENEMY_TYPES = {
     malware: {
-        name: 'Malware',
-        label: 'M',
-        color: '#CC0000',
-        health: 100,
-        velocity: 1.5,
-        reward: 20
+        name: 'Malware', label: 'M', color: '#CC0000',
+        health: 100, velocity: 1.5, reward: 20
     },
     ddos: {
-        name: 'DDoS',
-        label: 'D',
-        color: '#E6C800',
-        health: 80,
-        velocity: 2.5,
-        reward: 25
+        name: 'DDoS', label: 'D', color: '#E6C800',
+        health: 80, velocity: 2.5, reward: 25
     },
     ransomware: {
-        name: 'Ransomware',
-        label: 'R',
-        color: '#FF8C00',
-        health: 300,
-        velocity: 1.0,
-        reward: 50
+        name: 'Ransomware', label: 'R', color: '#FF8C00',
+        health: 300, velocity: 1.0, reward: 50
     }
 };
 
 // ============================
-// --- WAVE DEFINITIONS ---
+// WAVE DEFINITIONS
 // ============================
 const WAVE_DATA = [
     [{ type: 'malware', count: 10 }],
@@ -232,20 +236,18 @@ function getWaveData() {
 }
 
 // ============================
-// --- TOWER MENU LOGIC ---
+// TOWER SELECTION MENU
 // ============================
 function openTowerMenu(spot) {
+    closeTowerManageMenu();
     activeSpot = spot;
     const rect = canvas.getBoundingClientRect();
     const scaleX = rect.width / canvas.width;
     const scaleY = rect.height / canvas.height;
 
-    // Position menu next to the spot
     let menuX = spot.position.x * scaleX + 50;
     let menuY = spot.position.y * scaleY - 60;
-
-    // Keep menu within bounds
-    const menuWidth = 200;
+    const menuWidth = 210;
     const menuHeight = 170;
     if (menuX + menuWidth > rect.width) menuX = spot.position.x * scaleX - menuWidth - 10;
     if (menuY + menuHeight > rect.height) menuY = rect.height - menuHeight - 10;
@@ -254,7 +256,6 @@ function openTowerMenu(spot) {
     towerMenu.style.left = `${menuX}px`;
     towerMenu.style.top = `${menuY}px`;
     towerMenu.classList.add('show');
-
     updateTowerMenuAffordability();
 }
 
@@ -264,31 +265,20 @@ function closeTowerMenu() {
 }
 
 function updateTowerMenuAffordability() {
-    const options = towerMenu.querySelectorAll('.tower-option');
-    options.forEach(opt => {
-        const towerType = opt.dataset.tower;
-        const config = TOWER_TYPES[towerType];
-        if (currency < config.cost) {
-            opt.classList.add('disabled');
-        } else {
-            opt.classList.remove('disabled');
-        }
+    towerMenu.querySelectorAll('.tower-option').forEach(opt => {
+        const config = TOWER_TYPES[opt.dataset.tower];
+        if (currency < config.cost) opt.classList.add('disabled');
+        else opt.classList.remove('disabled');
     });
 }
 
-// --- Tower Menu Click Handlers ---
 towerMenu.querySelectorAll('.tower-option').forEach(opt => {
     opt.addEventListener('click', (e) => {
         e.stopPropagation();
         if (!activeSpot || activeSpot.occupied || gameOver) return;
-
         const towerType = opt.dataset.tower;
         const config = TOWER_TYPES[towerType];
-
-        if (currency < config.cost) {
-            showCurrencyWarning();
-            return;
-        }
+        if (currency < config.cost) { showCurrencyWarning(); return; }
 
         currency -= config.cost;
         updateCurrencyDisplay();
@@ -296,21 +286,120 @@ towerMenu.querySelectorAll('.tower-option').forEach(opt => {
 
         towers.push(new Tower({
             position: { x: activeSpot.position.x, y: activeSpot.position.y },
-            towerType: towerType
+            towerType: towerType,
+            spot: activeSpot
         }));
-
         closeTowerMenu();
     });
 });
 
-// Close menu when clicking elsewhere
-document.addEventListener('click', (e) => {
-    if (activeSpot && !towerMenu.contains(e.target)) {
-        closeTowerMenu();
+// ============================
+// TOWER MANAGEMENT MENU
+// ============================
+function openTowerManageMenu(tower) {
+    closeTowerMenu();
+    activeTower = tower;
+
+    updateTowerManageMenuContent();
+
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = rect.width / canvas.width;
+    const scaleY = rect.height / canvas.height;
+
+    let menuX = tower.position.x * scaleX + 50;
+    let menuY = tower.position.y * scaleY - 80;
+    const menuWidth = 220;
+    const menuHeight = 200;
+    if (menuX + menuWidth > rect.width) menuX = tower.position.x * scaleX - menuWidth - 10;
+    if (menuY + menuHeight > rect.height) menuY = rect.height - menuHeight - 10;
+    if (menuY < 10) menuY = 10;
+
+    towerManageMenu.style.left = `${menuX}px`;
+    towerManageMenu.style.top = `${menuY}px`;
+    towerManageMenu.classList.add('show');
+}
+
+function closeTowerManageMenu() {
+    activeTower = null;
+    towerManageMenu.classList.remove('show');
+}
+
+function updateTowerManageMenuContent() {
+    if (!activeTower) return;
+    const tower = activeTower;
+    const config = tower.config;
+
+    // Header
+    tmSwatch.style.background = config.color;
+    tmSwatch.textContent = config.label;
+    tmName.textContent = config.name;
+    tmLevel.textContent = `Level ${tower.level} ${'★'.repeat(tower.level)}${'☆'.repeat(3 - tower.level)}`;
+
+    // Current stats
+    tmStats.textContent = `DMG: ${tower.projectileDamage} | RNG: ${tower.range} | RATE: ${tower.fireRate}`;
+
+    // Upgrade option
+    if (tower.level >= 3) {
+        upgradeOption.classList.add('disabled');
+        upgradeLabel.textContent = 'MAX LEVEL';
+        upgradeStats.textContent = 'Fully upgraded';
+        upgradeCost.textContent = '---';
+    } else {
+        const next = config.levels[tower.level];
+        upgradeLabel.textContent = `Upgrade to Lv.${tower.level + 1}`;
+        upgradeStats.textContent = `DMG: ${next.damage} | RNG: ${next.range} | RATE: ${next.fireRate}`;
+        upgradeCost.textContent = `⚡${next.upgradeCost}`;
+        if (currency >= next.upgradeCost) upgradeOption.classList.remove('disabled');
+        else upgradeOption.classList.add('disabled');
     }
+
+    // Sell option
+    sellRefund.textContent = `+⚡${tower.getSellRefund()}`;
+}
+
+// Upgrade click
+upgradeOption.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!activeTower || activeTower.level >= 3 || gameOver) return;
+
+    const next = activeTower.config.levels[activeTower.level];
+    if (currency < next.upgradeCost) { showCurrencyWarning(); return; }
+
+    activeTower.upgrade();
+    updateTowerManageMenuContent();
 });
 
-// --- Placement Spot Class ---
+// Sell click
+sellOption.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!activeTower || gameOver) return;
+
+    const refund = activeTower.getSellRefund();
+    const spot = activeTower.spot;
+
+    // Remove tower
+    const idx = towers.indexOf(activeTower);
+    if (idx > -1) towers.splice(idx, 1);
+
+    // Free spot
+    if (spot) spot.occupied = false;
+
+    // Refund
+    currency += refund;
+    updateCurrencyDisplay();
+
+    closeTowerManageMenu();
+});
+
+// Close menus when clicking elsewhere
+document.addEventListener('click', (e) => {
+    if (activeSpot && !towerMenu.contains(e.target)) closeTowerMenu();
+    if (activeTower && !towerManageMenu.contains(e.target)) closeTowerManageMenu();
+});
+
+// ============================
+// PLACEMENT SPOT CLASS
+// ============================
 class PlacementSpot {
     constructor({ position }) {
         this.position = position;
@@ -342,8 +431,6 @@ class PlacementSpot {
             c.lineWidth = 2;
             c.fillRect(this.center.x, this.center.y, this.width, this.height);
             c.strokeRect(this.center.x, this.center.y, this.width, this.height);
-
-            // "+" icon
             c.fillStyle = 'rgba(32, 140, 255, 0.8)';
             c.font = 'bold 30px "Chakra Petch", monospace';
             c.textAlign = 'center';
@@ -351,7 +438,7 @@ class PlacementSpot {
             c.fillText('+', this.position.x, this.position.y);
         } else {
             c.setLineDash([6, 4]);
-            c.strokeStyle = 'rgba(0, 0, 0, 0.3)';
+            c.strokeStyle = 'rgba(255, 255, 255, 0.7)';
             c.lineWidth = 2;
             c.strokeRect(this.center.x, this.center.y, this.width, this.height);
             c.setLineDash([]);
@@ -361,22 +448,42 @@ class PlacementSpot {
 
     update() {
         if (!this.occupied) {
-            this.hovered = !gameOver && !activeSpot && this.contains(mouse.x, mouse.y);
+            this.hovered = !gameOver && !activeSpot && !activeTower && this.contains(mouse.x, mouse.y);
         }
         this.draw();
     }
 }
 
-// --- Click to Open Tower Menu ---
+// ============================
+// CANVAS CLICK HANDLER
+// ============================
 canvas.addEventListener('click', (e) => {
     if (!gameInitialized || !mouse.x || gameOver) return;
 
-    // If menu is open, close it (clicked on canvas, not on menu)
+    // If a menu is open, close it
     if (activeSpot) {
         closeTowerMenu();
         return;
     }
+    if (activeTower) {
+        closeTowerManageMenu();
+        return;
+    }
 
+    // Check if clicking on an existing tower
+    for (const tower of towers) {
+        const dx = mouse.x - tower.position.x;
+        const dy = mouse.y - tower.position.y;
+        const halfW = tower.width / 2;
+        const halfH = tower.height / 2;
+        if (dx >= -halfW && dx <= halfW && dy >= -halfH && dy <= halfH) {
+            openTowerManageMenu(tower);
+            e.stopPropagation();
+            return;
+        }
+    }
+
+    // Check if clicking on an empty placement spot
     for (const spot of placementSpots) {
         if (spot.occupied) continue;
         if (!spot.contains(mouse.x, mouse.y)) continue;
@@ -393,16 +500,18 @@ startWaveBtn.addEventListener('click', () => {
     startWaveBtn.disabled = true;
     startWaveBtn.textContent = 'Wave In Progress...';
     closeTowerMenu();
+    closeTowerManageMenu();
     initEnemies();
 });
 
-
-// --- Projectile Class (Multi-Type) ---
+// ============================
+// PROJECTILE CLASS
+// ============================
 class Projectile {
     constructor({ position = { x: 0, y: 0 }, target, speed, damage, color, radius }) {
         this.position = { ...position };
         this.velocity = speed;
-        this.target = target; 
+        this.target = target;
         this.radius = radius;
         this.damage = damage;
         this.color = color;
@@ -411,7 +520,7 @@ class Projectile {
     draw() {
         c.beginPath();
         c.arc(this.position.x, this.position.y, this.radius, 0, Math.PI * 2);
-        c.fillStyle = this.color; 
+        c.fillStyle = this.color;
         c.shadowColor = this.color;
         c.shadowBlur = 10;
         c.fill();
@@ -436,24 +545,54 @@ class Projectile {
     }
 }
 
-
-// --- Tower Class (Multi-Type) ---
+// ============================
+// TOWER CLASS (with upgrades)
+// ============================
 class Tower {
-    constructor({ position = { x: 0, y: 0 }, towerType = 'firewall' }) {
+    constructor({ position = { x: 0, y: 0 }, towerType = 'firewall', spot = null }) {
         const config = TOWER_TYPES[towerType];
         this.towerType = towerType;
         this.config = config;
         this.position = position;
+        this.spot = spot;
         this.width = 75;
         this.height = 75;
         this.center = {
             x: this.position.x - this.width / 2,
             y: this.position.y - this.height / 2
         };
-        this.range = config.range;
+
+        // Level system
+        this.level = 1;
+        this.totalInvested = config.cost;
+
+        // Stats from level 1
+        const lvl = config.levels[0];
+        this.projectileDamage = lvl.damage;
+        this.range = lvl.range;
+        this.fireRate = lvl.fireRate;
+
         this.fireCooldown = 0;
-        this.fireRate = config.fireRate;
         this.target = null;
+    }
+
+    getSellRefund() {
+        return Math.floor(this.totalInvested / 2);
+    }
+
+    upgrade() {
+        if (this.level >= 3) return;
+        const nextLevel = this.config.levels[this.level];
+        if (currency < nextLevel.upgradeCost) return;
+
+        currency -= nextLevel.upgradeCost;
+        this.totalInvested += nextLevel.upgradeCost;
+        updateCurrencyDisplay();
+
+        this.level++;
+        this.projectileDamage = nextLevel.damage;
+        this.range = nextLevel.range;
+        this.fireRate = nextLevel.fireRate;
     }
 
     draw() {
@@ -461,9 +600,9 @@ class Tower {
         c.fillStyle = this.target ? this.config.borderColor : this.config.color;
         c.fillRect(this.center.x, this.center.y, this.width, this.height);
 
-        // Border
+        // Border — thicker for higher levels
         c.strokeStyle = this.config.borderColor;
-        c.lineWidth = 2;
+        c.lineWidth = 1 + this.level;
         c.strokeRect(this.center.x, this.center.y, this.width, this.height);
 
         // Label
@@ -472,18 +611,52 @@ class Tower {
         c.font = 'bold 24px "Chakra Petch", monospace';
         c.textAlign = 'center';
         c.textBaseline = 'middle';
-        c.fillText(this.config.label, this.position.x, this.position.y);
+        c.fillText(this.config.label, this.position.x, this.position.y - 6);
         c.restore();
+
+       // Level stars
+       c.save();
+       // 1. Make the font bigger and bold
+       c.font = 'bold 18px "Chakra Petch", monospace'; 
+       c.textAlign = 'center';
+       c.textBaseline = 'middle';
+       
+       const stars = '★'.repeat(this.level) + '☆'.repeat(3 - this.level);
+       
+       // 2. Draw a thick black outline first so it stands out against ANY background
+       c.strokeStyle = '#000000';
+       c.lineWidth = 2;
+       c.strokeText(stars, this.position.x, this.position.y + 22); // Shifted down slightly
+       
+       // 3. Fill the inside with bright gold
+       c.fillStyle = '#FFD700';
+       c.fillText(stars, this.position.x, this.position.y + 22);
+       c.restore();
+
+        // Highlight if selected
+        if (activeTower === this) {
+            c.save();
+            c.strokeStyle = '#FFFFFF';
+            c.lineWidth = 2;
+            c.setLineDash([4, 4]);
+            c.strokeRect(this.center.x - 3, this.center.y - 3, this.width + 6, this.height + 6);
+            c.setLineDash([]);
+            c.restore();
+        }
 
         // Range circle
         c.beginPath();
         c.arc(this.position.x, this.position.y, this.range, 0, Math.PI * 2);
-        if (this.target) {
-            c.strokeStyle = this.config.borderColor + '80'; // 50% opacity
+        if (activeTower === this) {
+            c.strokeStyle = this.config.borderColor + 'AA';
+            c.lineWidth = 2;
+        } else if (this.target) {
+            c.strokeStyle = this.config.borderColor + '80';
+            c.lineWidth = 1;
         } else {
             c.strokeStyle = 'rgba(100, 100, 100, 0.2)';
+            c.lineWidth = 1;
         }
-        c.lineWidth = 1;
         c.stroke();
     }
 
@@ -491,9 +664,7 @@ class Tower {
         let closestDistance = Infinity;
         let closestEnemy = null;
         for (const enemy of enemies) {
-            // Only target the specific enemy type
             if (enemy.type !== this.config.targetType) continue;
-
             const distance = Math.sqrt(
                 (this.position.x - enemy.center.x) ** 2 +
                 (this.position.y - enemy.center.y) ** 2
@@ -525,7 +696,7 @@ class Tower {
                 position: { x: this.position.x, y: this.position.y },
                 target: this.target,
                 speed: this.config.projectileSpeed,
-                damage: this.config.projectileDamage,
+                damage: this.projectileDamage,
                 color: this.config.projectileColor,
                 radius: this.config.projectileRadius
             }));
@@ -534,8 +705,9 @@ class Tower {
     }
 }
 
-
-// --- Enemy Class (Multi-Type) ---
+// ============================
+// ENEMY CLASS
+// ============================
 class Enemy {
     constructor({ position = { x: 0, y: 0 }, type = 'malware' }) {
         const config = ENEMY_TYPES[type];
@@ -557,7 +729,7 @@ class Enemy {
         };
         this.reachedEnd = false;
     }
-    
+
     draw() {
         c.fillStyle = this.color;
         c.fillRect(this.position.x, this.position.y, this.width, this.height);
@@ -577,13 +749,9 @@ class Enemy {
         c.fillRect(this.position.x, this.position.y - 15, this.width, 10);
 
         const healthPercent = this.health / this.maxHealth;
-        if (healthPercent > 0.6) {
-            c.fillStyle = '#00FF00';
-        } else if (healthPercent > 0.3) {
-            c.fillStyle = '#FFFF00';
-        } else {
-            c.fillStyle = '#FF0000';
-        }
+        if (healthPercent > 0.6) c.fillStyle = '#00FF00';
+        else if (healthPercent > 0.3) c.fillStyle = '#FFFF00';
+        else c.fillStyle = '#FF0000';
         const healthWidth = (this.width * this.health) / this.maxHealth;
         c.fillRect(this.position.x, this.position.y - 15, healthWidth > 0 ? healthWidth : 0, 10);
     }
@@ -595,9 +763,9 @@ class Enemy {
                 this.reachedEnd = true;
                 loseHealth();
             }
-            return; 
+            return;
         }
-        const target = waypoints[this.waypointIndex]; 
+        const target = waypoints[this.waypointIndex];
         const yDistance = target.y - this.center.y;
         const xDistance = target.x - this.center.x;
         const distance = Math.sqrt(xDistance * xDistance + yDistance * yDistance);
@@ -644,16 +812,12 @@ function initEnemies() {
         for (let i = 0; i < group.count; i++) {
             offset++;
             enemies.push(new Enemy({
-                position: {
-                    x: startX - offset * 150,
-                    y: startY
-                },
+                position: { x: startX - offset * 150, y: startY },
                 type: group.type
             }));
         }
     }
 }
-
 
 // --- Animate Loop ---
 function animate() {
@@ -662,11 +826,8 @@ function animate() {
     placementSpots.forEach(spot => spot.update());
 
     towers.forEach(tower => {
-        if (gameOver) {
-            tower.draw();
-        } else {
-            tower.update();
-        }
+        if (gameOver) tower.draw();
+        else tower.update();
     });
 
     if (gameOver) return;
@@ -701,7 +862,7 @@ function animate() {
 
 // --- Init ---
 function init() {
-    waypoints = Waypoints; 
+    waypoints = Waypoints;
     gameInitialized = true;
     PLACEMENT_POSITIONS.forEach(pos => {
         placementSpots.push(new PlacementSpot({
