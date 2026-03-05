@@ -226,5 +226,45 @@ UI improvements (colour coding, labels, selection menus, greyed-out options, and
 - Delivery was behind the original schedule due to accumulated delays from earlier milestones.  
 - The project now meets the Weeks 5–6 target by covering **three cybersecurity principles** through gameplay.
 
+##### 05-03-26
+
+**Tower Upgrade/Sell System and Cyber Map Asset**
+
+- Replaced the placeholder background with a new cyber-themed map asset (`CyberMap.png`) to strengthen the game's visual identity as a network defence simulation.
+
+- Expanded the `TOWER_TYPES` configuration to include a **3-tier level system** for each tower, with escalating **damage, range, fire rate, and upgrade costs** per level.
+
+- Built a dynamic **Tower Management Menu (HTML/CSS)** that appears when clicking an already-placed tower, displaying:
+  - Current tower name, level, and live stats
+  - Preview of the next level's stats and upgrade cost
+
+- Implemented an **Upgrade System** within the `Tower` class:
+  - Deducts currency and applies the next level's stats
+  - Towers can be upgraded up to **Level 3**
+  - Upgrade button disables when the player lacks funds or the tower is at max level
+  - Visual star rating (**★☆☆ → ★★☆ → ★★★**) and thicker borders reflect upgrade level on canvas
+
+- Implemented a **Sell System** allowing players to:
+  - Remove a tower from the board
+  - Receive a **50% refund** of total invested currency (initial cost + upgrade costs)
+  - Free up the placement spot for a new tower immediately
+
+**Link to Project Objectives**
+
+This feature introduces a **fourth cybersecurity principle** through gameplay:
+
+4. **Adaptive Security Management**  
+   In real-world cybersecurity, organisations must continuously evaluate their existing defences — deciding whether to invest further in hardening current systems (upgrading) or decommission outdated tools and reallocate budget elsewhere (selling). This mechanic teaches players that security is not a one-time decision but an ongoing process of assessment, investment, and adaptation.
+
 **Next Steps**  
-- Consider adding educational pop-ups or tooltips between waves to explicitly name the cybersecurity concepts being demonstrated.
+- Weeks 5–6 milestone completed. Exceeded target by delivering four cybersecurity principles through gameplay instead of the planned 2–3.
+
+**Requirement 1: "At least 2–3 cybersecurity principles"**
+
+1.	Threat Recognition:	Three enemy types with visual identifiers
+2.	Defence-in-Depth:	Exclusive targeting forces mixed tower deployment
+3.	Resource Allocation:	Different tower costs force budget decisions
+4.	Adaptive Security Management: Upgrade/sell system teaches ongoing defence evaluation
+
+- Moving on to Weeks 7–8 milestone: play testing and iterative refinement.
+- Will be adding educational pop-ups or tooltips between waves to explicitly name the cybersecurity concepts being demonstrated as part of the refinement process.
