@@ -11,7 +11,7 @@ const towerMenu = document.getElementById('towerMenu');
 
 // --- Image Loading ---
 const image = new Image();
-image.src = "./img/Map.png";
+image.src = "./img/CyberMap.png";
 
 // --- State Management ---
 let waypoints = []; 
