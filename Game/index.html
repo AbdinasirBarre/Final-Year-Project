@@ -62,10 +62,8 @@
         /* --- HUD Overlay --- */
         .hud-overlay {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
             pointer-events: none;
             display: flex;
             flex-direction: column;
@@ -116,9 +114,7 @@
             text-shadow: 0 0 8px rgba(255, 50, 50, 0.6);
         }
 
-        .heart.hit {
-            animation: heartHit 0.5s ease;
-        }
+        .heart.hit { animation: heartHit 0.5s ease; }
 
         @keyframes heartHit {
             0% { transform: scale(1); }
@@ -138,10 +134,7 @@
             letter-spacing: 1px;
         }
 
-        .wave-info span {
-            color: #208cff;
-            font-weight: 700;
-        }
+        .wave-info span { color: #208cff; font-weight: 700; }
 
         .currency-info {
             pointer-events: none;
@@ -158,15 +151,8 @@
             width: fit-content;
         }
 
-        .currency-info .bolt {
-            color: #FFD700;
-            font-size: 18px;
-        }
-
-        .currency-info span {
-            color: #FFD700;
-            font-weight: 700;
-        }
+        .currency-info .bolt { color: #FFD700; font-size: 18px; }
+        .currency-info span { color: #FFD700; font-weight: 700; }
 
         .currency-popup {
             pointer-events: none;
@@ -187,8 +173,7 @@
         .currency-warning {
             pointer-events: none;
             position: absolute;
-            top: 20px;
-            left: 50%;
+            top: 20px; left: 50%;
             transform: translateX(-50%);
             background: rgba(21, 21, 20, 0.9);
             color: #ffcc00;
@@ -203,9 +188,7 @@
             z-index: 10;
         }
 
-        .currency-warning.show {
-            opacity: 1;
-        }
+        .currency-warning.show { opacity: 1; }
 
         #startWaveBtn {
             pointer-events: all;
@@ -245,11 +228,11 @@
             align-items: flex-end;
         }
 
-        /* --- Tower Selection Menu --- */
-        .tower-menu {
+        /* --- Shared Menu Base --- */
+        .tower-menu, .tower-manage-menu {
             pointer-events: none;
             position: absolute;
-            background: rgba(0, 0, 0, 0.85);
+            background: rgba(0, 0, 0, 0.88);
             border: 2px solid #3f3f3f;
             border-radius: 8px;
             padding: 10px;
@@ -257,10 +240,10 @@
             flex-direction: column;
             gap: 6px;
             z-index: 15;
-            min-width: 180px;
+            min-width: 190px;
         }
 
-        .tower-menu.show {
+        .tower-menu.show, .tower-manage-menu.show {
             display: flex;
             pointer-events: all;
         }
@@ -286,7 +269,7 @@
         }
 
         .tower-option:hover {
-            border-color: #555;
+            border-color: #4d4d4d;
             background: rgba(255, 255, 255, 0.05);
         }
 
@@ -301,8 +284,7 @@
         }
 
         .tower-option-swatch {
-            width: 28px;
-            height: 28px;
+            width: 28px; height: 28px;
             border-radius: 4px;
             display: flex;
             align-items: center;
@@ -339,13 +321,121 @@
             white-space: nowrap;
         }
 
+        /* --- Tower Management Menu --- */
+        .tower-manage-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 6px;
+        }
+
+        .tower-manage-swatch {
+            width: 36px; height: 36px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            color: #fff;
+            flex-shrink: 0;
+            border: 2px solid rgba(255,255,255,0.15);
+        }
+
+        .tower-manage-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #ddd;
+        }
+
+        .tower-manage-level {
+        font-size: 14px; 
+        color: #FFD700;
+        letter-spacing: 2px;
+        text-shadow: 0 0 5px rgba(255, 215, 0, 0.8), 0 0 1px #000;
+        font-weight: 700;
+    }
+
+        .tower-manage-stats {
+            font-size: 10px;
+            color: #777;
+            padding: 2px 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .tower-manage-divider {
+            border-top: 1px solid #333;
+            margin: 2px 0;
+        }
+
+        .tower-manage-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: 1px solid transparent;
+        }
+
+        .tower-manage-option:hover {
+            border-color: #555;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tower-manage-option.disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .tower-manage-option.disabled:hover {
+            border-color: transparent;
+            background: none;
+        }
+
+        .tower-manage-option-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+            width: 24px;
+            text-align: center;
+        }
+
+        .tower-manage-option-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .tower-manage-option-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: #ddd;
+        }
+
+        .tower-manage-option-detail {
+            font-size: 10px;
+            color: #777;
+            letter-spacing: 0.3px;
+        }
+
+        .tower-manage-option-cost {
+            margin-left: auto;
+            font-size: 13px;
+            font-weight: 700;
+            color: #FFD700;
+            white-space: nowrap;
+        }
+
+        .tower-manage-option.sell .tower-manage-option-icon { color: #ff5555; }
+        .tower-manage-option.sell .tower-manage-option-name { color: #ff8888; }
+        .tower-manage-option.sell .tower-manage-option-cost { color: #88ff88; }
+
         /* --- Game Over Overlay --- */
         .game-over-overlay {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
             background: radial-gradient(ellipse at center, rgba(40, 0, 0, 0.92) 0%, rgba(10, 0, 0, 0.97) 100%);
             display: flex;
             flex-direction: column;
@@ -363,9 +453,7 @@
             pointer-events: all;
         }
 
-        .game-over-content {
-            text-align: center;
-        }
+        .game-over-content { text-align: center; }
 
         .game-over-icon {
             font-size: 64px;
@@ -490,6 +578,35 @@
                     <div class="tower-option-detail">Targets Ransomware</div>
                 </div>
                 <div class="tower-option-cost">⚡70</div>
+            </div>
+        </div>
+
+        <!-- Tower Management Menu -->
+        <div class="tower-manage-menu" id="towerManageMenu">
+            <div class="tower-manage-header">
+                <div class="tower-manage-swatch" id="tmSwatch">F</div>
+                <div>
+                    <div class="tower-manage-name" id="tmName">Firewall</div>
+                    <div class="tower-manage-level" id="tmLevel">Level 1</div>
+                </div>
+            </div>
+            <div class="tower-manage-stats" id="tmStats">DMG: 20 | RNG: 175 | RATE: 40</div>
+            <div class="tower-manage-divider"></div>
+            <div class="tower-manage-option" id="upgradeOption">
+                <div class="tower-manage-option-icon">⬆</div>
+                <div class="tower-manage-option-info">
+                    <div class="tower-manage-option-name" id="upgradeLabel">Upgrade to Lv.2</div>
+                    <div class="tower-manage-option-detail" id="upgradeStats">DMG: 30 | RNG: 190</div>
+                </div>
+                <div class="tower-manage-option-cost" id="upgradeCost">⚡30</div>
+            </div>
+            <div class="tower-manage-option sell" id="sellOption">
+                <div class="tower-manage-option-icon">🗑</div>
+                <div class="tower-manage-option-info">
+                    <div class="tower-manage-option-name">Sell Tower</div>
+                    <div class="tower-manage-option-detail">Refund half invested</div>
+                </div>
+                <div class="tower-manage-option-cost" id="sellRefund">⚡20</div>
             </div>
         </div>
 
