@@ -268,3 +268,47 @@ This feature introduces a **fourth cybersecurity principle** through gameplay:
 
 - Moving on to Weeks 7–8 milestone: play testing and iterative refinement.
 - Will be adding educational pop-ups or tooltips between waves to explicitly name the cybersecurity concepts being demonstrated as part of the refinement process.
+
+#### Weeks 7–8 Milestone: 
+
+##### 06-03-26
+
+**Educational Landing Page and Cyber Themed UI**
+
+- Built CSS grid-based sections covering:
+
+  - **Threat Intelligence (Enemies):** Explains each enemy type (Malware, DDoS, Ransomware) and their real-world equivalents.
+
+  - **Defence Arsenal (Towers):** Explains each tower type (Firewall, Traffic Controller, File Shredder) and which threat they counter, reflecting the rock-paper-scissors targeting mechanic.
+
+- Created a dedicated **Learning Objectives** section that explicitly links game mechanics to academic cybersecurity concepts:
+
+  - Defence-in-Depth  
+  - Resource Management  
+  - Threat Identification
+
+
+**Link to Project Objectives**
+
+This is a significant addition for the project's educational credibility. A key criticism of many serious games is that players engage with mechanics without understanding the real-world knowledge being taught. The landing page addresses this by:
+
+1. **Providing explicit educational context** before gameplay begins: players now understand that the towers and enemies represent real cybersecurity concepts, not just game elements.
+
+2. **Stating learning objectives upfront**: this aligns with established educational design principles where learners benefit from knowing what they are expected to learn before the activity begins (similar to how training programmes in industry present objectives before hands-on exercises).
+
+3. **Bridging passive and active learning**:the landing page delivers passive knowledge (reading about threats and defences) which the game then reinforces through active decision making. This two stage approach strengthens knowledge retention.
+
+This also directly supports the Weeks 7–8 motivation:  
+*"Testing ensures the game is both educational and enjoyable, and that learning outcomes are achieved without overwhelming the player."*
+
+By front-loading the educational context, players are less likely to feel overwhelmed when encountering new threat types during gameplay.
+
+**Deviations from Plan**
+
+- The Weeks 7–8 plan focused on play testing and refinement. This landing page was not originally planned but was identified as a necessary addition to strengthen the game's educational value before play testing begins.
+
+- Having it in place ensures testers experience the full intended learning journey (context → gameplay) rather than just the gameplay in isolation.
+
+**Next Steps**
+
+- Conduct play testing sessions with the full experience (landing page → game) to evaluate whether the educational context improves player understanding of cybersecurity concepts.
