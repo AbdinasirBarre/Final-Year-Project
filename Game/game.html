@@ -190,6 +190,31 @@
 
         .currency-warning.show { opacity: 1; }
 
+        /* --- Wave Bonus Popup --- */
+        .wave-bonus-popup {
+            pointer-events: none;
+            position: absolute;
+            left: 50%;
+            top: 45%;
+            transform: translate(-50%, -50%);
+            color: #208cff;
+            font-weight: 700;
+            font-size: 22px;
+            text-shadow: 0 0 12px rgba(32, 140, 255, 0.7), 0 0 4px #000;
+            letter-spacing: 2px;
+            white-space: nowrap;
+            animation: waveBonusFade 2s ease-out forwards;
+            z-index: 12;
+        }
+
+        @keyframes waveBonusFade {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+            12% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+            25% { transform: translate(-50%, -50%) scale(1); }
+            65% { opacity: 1; }
+            100% { opacity: 0; transform: translate(-50%, -60%) scale(1); }
+        }
+
         #startWaveBtn {
             pointer-events: all;
             padding: 12px 28px;
@@ -349,12 +374,12 @@
         }
 
         .tower-manage-level {
-        font-size: 14px; 
-        color: #FFD700;
-        letter-spacing: 2px;
-        text-shadow: 0 0 5px rgba(255, 215, 0, 0.8), 0 0 1px #000;
-        font-weight: 700;
-    }
+            font-size: 14px; 
+            color: #FFD700;
+            letter-spacing: 2px;
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.8), 0 0 1px #000;
+            font-weight: 700;
+        }
 
         .tower-manage-stats {
             font-size: 10px;
@@ -545,7 +570,7 @@
                         </div>
                         <div class="wave-info">WAVE: <span id="waveNumber">1</span></div>
                     </div>
-                    <div class="currency-info"><span class="bolt">⚡</span> <span id="currencyAmount">150</span></div>
+                    <div class="currency-info"><span class="bolt">⚡</span> <span id="currencyAmount">100</span></div>
                 </div>
                 <button id="startWaveBtn">Start Wave</button>
             </div>
@@ -561,7 +586,7 @@
                     <div class="tower-option-name">Firewall</div>
                     <div class="tower-option-detail">Targets Malware</div>
                 </div>
-                <div class="tower-option-cost">⚡40</div>
+                <div class="tower-option-cost">⚡45</div>
             </div>
             <div class="tower-option" data-tower="traffic">
                 <div class="tower-option-swatch" style="background:#E6C800;">T</div>
@@ -569,7 +594,7 @@
                     <div class="tower-option-name">Traffic Controller</div>
                     <div class="tower-option-detail">Targets DDoS</div>
                 </div>
-                <div class="tower-option-cost">⚡50</div>
+                <div class="tower-option-cost">⚡55</div>
             </div>
             <div class="tower-option" data-tower="shredder">
                 <div class="tower-option-swatch" style="background:#FF8C00;">S</div>
@@ -577,7 +602,7 @@
                     <div class="tower-option-name">FileShredder</div>
                     <div class="tower-option-detail">Targets Ransomware</div>
                 </div>
-                <div class="tower-option-cost">⚡70</div>
+                <div class="tower-option-cost">⚡75</div>
             </div>
         </div>
 
@@ -590,15 +615,15 @@
                     <div class="tower-manage-level" id="tmLevel">Level 1</div>
                 </div>
             </div>
-            <div class="tower-manage-stats" id="tmStats">DMG: 20 | RNG: 175 | RATE: 40</div>
+            <div class="tower-manage-stats" id="tmStats">DMG: 20 | RNG: 160 | RATE: 42</div>
             <div class="tower-manage-divider"></div>
             <div class="tower-manage-option" id="upgradeOption">
                 <div class="tower-manage-option-icon">⬆</div>
                 <div class="tower-manage-option-info">
                     <div class="tower-manage-option-name" id="upgradeLabel">Upgrade to Lv.2</div>
-                    <div class="tower-manage-option-detail" id="upgradeStats">DMG: 30 | RNG: 190</div>
+                    <div class="tower-manage-option-detail" id="upgradeStats">DMG: 30 | RNG: 175</div>
                 </div>
-                <div class="tower-manage-option-cost" id="upgradeCost">⚡30</div>
+                <div class="tower-manage-option-cost" id="upgradeCost">⚡35</div>
             </div>
             <div class="tower-manage-option sell" id="sellOption">
                 <div class="tower-manage-option-icon">🗑</div>
@@ -606,7 +631,7 @@
                     <div class="tower-manage-option-name">Sell Tower</div>
                     <div class="tower-manage-option-detail">Refund half invested</div>
                 </div>
-                <div class="tower-manage-option-cost" id="sellRefund">⚡20</div>
+                <div class="tower-manage-option-cost" id="sellRefund">⚡22</div>
             </div>
         </div>
 
