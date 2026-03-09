@@ -80,7 +80,7 @@ function triggerGameOver() {
 function restartGame() {
     health = MAX_HEALTH;
     updateHealthDisplay();
-    currency = 150;
+    currency = 100;
     updateCurrencyDisplay();
     waveNumber = 1;
     waveNumberEl.textContent = waveNumber;
@@ -107,7 +107,7 @@ function restartGame() {
 restartBtn.addEventListener('click', () => restartGame());
 
 // --- Currency ---
-let currency = 150;
+let currency = 100;
 
 function updateCurrencyDisplay() {
     currencyAmountEl.textContent = currency;
@@ -124,6 +124,16 @@ function showCurrencyWarning() {
     }, 1500);
 }
 
+// --- Wave Bonus Popup ---
+function showWaveBonusPopup(clearedWave, bonus) {
+    const gameWrapper = document.querySelector('.game-wrapper');
+    const popup = document.createElement('div');
+    popup.className = 'wave-bonus-popup';
+    popup.textContent = `WAVE ${clearedWave} CLEARED  — +${bonus} ⚡`;
+    gameWrapper.appendChild(popup);
+    setTimeout(() => popup.remove(), 2200);
+}
+
 // --- Mouse Tracking ---
 const mouse = { x: undefined, y: undefined };
 window.addEventListener('mousemove', (event) => {
@@ -135,7 +145,7 @@ window.addEventListener('mousemove', (event) => {
 });
 
 // ============================
-// TOWER TYPE DEFINITIONS (with upgrade levels)
+// TOWER TYPE DEFINITIONS (REBALANCED)
 // ============================
 const TOWER_TYPES = {
     firewall: {
@@ -144,14 +154,14 @@ const TOWER_TYPES = {
         color: '#CC0000',
         borderColor: '#FF3333',
         targetType: 'malware',
-        cost: 40,
+        cost: 45,
         projectileSpeed: 5,
         projectileColor: '#FF4444',
         projectileRadius: 5,
         levels: [
-            { damage: 20, range: 175, fireRate: 40, upgradeCost: 0 },
-            { damage: 30, range: 190, fireRate: 35, upgradeCost: 30 },
-            { damage: 45, range: 210, fireRate: 28, upgradeCost: 50 }
+            { damage: 20, range: 160, fireRate: 42, upgradeCost: 0 },
+            { damage: 30, range: 175, fireRate: 35, upgradeCost: 35 },
+            { damage: 45, range: 195, fireRate: 28, upgradeCost: 60 }
         ]
     },
     traffic: {
@@ -160,14 +170,14 @@ const TOWER_TYPES = {
         color: '#B8A000',
         borderColor: '#E6C800',
         targetType: 'ddos',
-        cost: 50,
+        cost: 55,
         projectileSpeed: 8,
         projectileColor: '#FFEE55',
         projectileRadius: 3,
         levels: [
-            { damage: 10, range: 200, fireRate: 20, upgradeCost: 0 },
-            { damage: 15, range: 220, fireRate: 16, upgradeCost: 40 },
-            { damage: 22, range: 240, fireRate: 12, upgradeCost: 60 }
+            { damage: 8, range: 180, fireRate: 18, upgradeCost: 0 },
+            { damage: 14, range: 200, fireRate: 14, upgradeCost: 45 },
+            { damage: 22, range: 220, fireRate: 10, upgradeCost: 75 }
         ]
     },
     shredder: {
@@ -176,14 +186,14 @@ const TOWER_TYPES = {
         color: '#CC7000',
         borderColor: '#FF8C00',
         targetType: 'ransomware',
-        cost: 70,
+        cost: 75,
         projectileSpeed: 3,
         projectileColor: '#FF8C00',
         projectileRadius: 7,
         levels: [
-            { damage: 60, range: 160, fireRate: 60, upgradeCost: 0 },
-            { damage: 85, range: 180, fireRate: 52, upgradeCost: 50 },
-            { damage: 120, range: 200, fireRate: 42, upgradeCost: 80 }
+            { damage: 55, range: 145, fireRate: 65, upgradeCost: 0 },
+            { damage: 80, range: 165, fireRate: 54, upgradeCost: 55 },
+            { damage: 115, range: 185, fireRate: 42, upgradeCost: 90 }
         ]
     }
 };
@@ -198,41 +208,75 @@ const PLACEMENT_POSITIONS = [
 ];
 
 // ============================
-// ENEMY TYPE DEFINITIONS
+// ENEMY TYPE DEFINITIONS (REBALANCED)
 // ============================
 const ENEMY_TYPES = {
     malware: {
         name: 'Malware', label: 'M', color: '#CC0000',
-        health: 100, velocity: 1.5, reward: 20
+        health: 100, velocity: 1.5, reward: 6, spacing: 150
     },
     ddos: {
         name: 'DDoS', label: 'D', color: '#E6C800',
-        health: 80, velocity: 2.5, reward: 25
+        health: 60, velocity: 2.8, reward: 4, spacing: 100
     },
     ransomware: {
         name: 'Ransomware', label: 'R', color: '#FF8C00',
-        health: 300, velocity: 1.0, reward: 50
+        health: 400, velocity: 0.8, reward: 18, spacing: 200
     }
 };
 
 // ============================
-// WAVE DEFINITIONS
+// WAVE DEFINITIONS (6 SCRIPTED + ENDLESS)
 // ============================
 const WAVE_DATA = [
-    [{ type: 'malware', count: 10 }],
-    [{ type: 'malware', count: 6 }, { type: 'ddos', count: 8 }],
-    [{ type: 'ransomware', count: 3 }, { type: 'malware', count: 5 }, { type: 'ddos', count: 8 }]
+    // Wave 1: Gentle intro — malware only
+    [{ type: 'malware', count: 6 }],
+
+    // Wave 2: DDoS introduced — nudges player toward Traffic Controller
+    [{ type: 'ddos', count: 5 }, { type: 'malware', count: 8 }],
+
+    // Wave 3: DDoS swarm — tests Traffic Controller investment
+    [{ type: 'ddos', count: 12 }, { type: 'malware', count: 4 }],
+
+    // Wave 4: Ransomware introduced — forces FileShredder purchase
+    [{ type: 'ransomware', count: 2 },{ type: 'ddos', count: 8 }, { type: 'malware', count: 6 }],
+
+    // Wave 5: Full threat spectrum escalation
+    [{ type: 'ransomware', count: 4 },{ type: 'ddos', count: 14 }, { type: 'malware', count: 8 }],
+
+    // Wave 6: Peak scripted wave
+    [{ type: 'ransomware', count: 6 },{ type: 'ddos', count: 20 }, { type: 'malware', count: 10 }]
 ];
 
 function getWaveData() {
     const waveIndex = waveNumber - 1;
-    if (waveIndex < WAVE_DATA.length) return WAVE_DATA[waveIndex];
+
+    // Scripted waves 1–6
+    if (waveIndex < WAVE_DATA.length) {
+        return {
+            groups: WAVE_DATA[waveIndex],
+            hpScale: 1,
+            speedScale: 1
+        };
+    }
+
+    // Endless mode: scale from Wave 6 template
     const extraWaves = waveIndex - WAVE_DATA.length + 1;
-    const scale = 1 + extraWaves * 0.35;
-    return WAVE_DATA[WAVE_DATA.length - 1].map(group => ({
+    const countScale = 1 + extraWaves * 0.20;
+    const hpScale = 1 + extraWaves * 0.15;
+    const speedScale = Math.min(1 + extraWaves * 0.05, 1.5);
+
+    const groups = WAVE_DATA[WAVE_DATA.length - 1].map(group => ({
         type: group.type,
-        count: Math.ceil(group.count * scale)
+        count: Math.ceil(group.count * countScale)
     }));
+
+    return { groups, hpScale, speedScale };
+}
+
+// --- Wave Bonus Calculation ---
+function getWaveBonus(wave) {
+    return 20 + (wave - 1) * 10;
 }
 
 // ============================
@@ -614,24 +658,21 @@ class Tower {
         c.fillText(this.config.label, this.position.x, this.position.y - 6);
         c.restore();
 
-       // Level stars
-       c.save();
-       // 1. Make the font bigger and bold
-       c.font = 'bold 18px "Chakra Petch", monospace'; 
-       c.textAlign = 'center';
-       c.textBaseline = 'middle';
-       
-       const stars = '★'.repeat(this.level) + '☆'.repeat(3 - this.level);
-       
-       // 2. Draw a thick black outline first so it stands out against ANY background
-       c.strokeStyle = '#000000';
-       c.lineWidth = 2;
-       c.strokeText(stars, this.position.x, this.position.y + 22); // Shifted down slightly
-       
-       // 3. Fill the inside with bright gold
-       c.fillStyle = '#FFD700';
-       c.fillText(stars, this.position.x, this.position.y + 22);
-       c.restore();
+        // Level stars
+        c.save();
+        c.font = 'bold 18px "Chakra Petch", monospace';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+
+        const stars = '★'.repeat(this.level) + '☆'.repeat(3 - this.level);
+
+        c.strokeStyle = '#000000';
+        c.lineWidth = 2;
+        c.strokeText(stars, this.position.x, this.position.y + 22);
+
+        c.fillStyle = '#FFD700';
+        c.fillText(stars, this.position.x, this.position.y + 22);
+        c.restore();
 
         // Highlight if selected
         if (activeTower === this) {
@@ -706,19 +747,22 @@ class Tower {
 }
 
 // ============================
-// ENEMY CLASS
+// ENEMY CLASS (with scaling support)
 // ============================
 class Enemy {
-    constructor({ position = { x: 0, y: 0 }, type = 'malware' }) {
+    constructor({ position = { x: 0, y: 0 }, type = 'malware', hpScale = 1, speedScale = 1 }) {
         const config = ENEMY_TYPES[type];
         this.type = type;
         this.position = position;
         this.width = 60;
         this.height = 60;
         this.waypointIndex = 0;
-        this.maxHealth = config.health;
-        this.health = config.health;
-        this.velocity = config.velocity;
+
+        // Apply endless-mode scaling
+        this.maxHealth = Math.round(config.health * hpScale);
+        this.health = this.maxHealth;
+        this.velocity = parseFloat((config.velocity * speedScale).toFixed(2));
+
         this.color = config.color;
         this.reward = config.reward;
         this.label = config.label;
@@ -745,9 +789,11 @@ class Enemy {
         c.fillText(this.label, this.center.x, this.center.y);
         c.restore();
 
+        // Health bar background
         c.fillStyle = 'black';
         c.fillRect(this.position.x, this.position.y - 15, this.width, 10);
 
+        // Health bar fill
         const healthPercent = this.health / this.maxHealth;
         if (healthPercent > 0.6) c.fillStyle = '#00FF00';
         else if (healthPercent > 0.3) c.fillStyle = '#FFFF00';
@@ -800,20 +846,26 @@ function spawnCurrencyPopup(x, y, amount) {
     setTimeout(() => popup.remove(), 1000);
 }
 
-// --- Enemy Spawning ---
+// --- Enemy Spawning (with scaling) ---
 function initEnemies() {
     if (waypoints.length === 0) return;
     const startX = waypoints[0].x;
     const startY = waypoints[0].y;
     enemies.length = 0;
-    const wave = getWaveData();
+
+    const waveData = getWaveData();
+    const { groups, hpScale, speedScale } = waveData;
+
     let offset = 0;
-    for (const group of wave) {
+    for (const group of groups) {
+        const spacing = ENEMY_TYPES[group.type].spacing || 150;
         for (let i = 0; i < group.count; i++) {
-            offset++;
+            offset += spacing;
             enemies.push(new Enemy({
-                position: { x: startX - offset * 150, y: startY },
-                type: group.type
+                position: { x: startX - offset, y: startY - 30 },
+                type: group.type,
+                hpScale: hpScale,
+                speedScale: speedScale
             }));
         }
     }
@@ -851,8 +903,16 @@ function animate() {
         if (e.reachedEnd) enemies.splice(i, 1);
     }
 
+    // Wave cleared — award bonus and advance
     if (waveActive && enemies.length === 0 && !gameOver) {
         waveActive = false;
+
+        // Award wave completion bonus
+        const bonus = getWaveBonus(waveNumber);
+        currency += bonus;
+        updateCurrencyDisplay();
+        showWaveBonusPopup(waveNumber, bonus);
+
         waveNumber++;
         waveNumberEl.textContent = waveNumber;
         startWaveBtn.disabled = false;

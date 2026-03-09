@@ -254,7 +254,7 @@ UI improvements (colour coding, labels, selection menus, greyed-out options, and
 This feature introduces a **fourth cybersecurity principle** through gameplay:
 
 4. **Adaptive Security Management**  
-   In real-world cybersecurity, organisations must continuously evaluate their existing defences — deciding whether to invest further in hardening current systems (upgrading) or decommission outdated tools and reallocate budget elsewhere (selling). This mechanic teaches players that security is not a one-time decision but an ongoing process of assessment, investment, and adaptation.
+   In real-world cybersecurity, organisations must continuously evaluate their existing defences deciding whether to invest further in hardening current systems (upgrading) or decommission outdated tools and reallocate budget elsewhere (selling). This mechanic teaches players that security is not a one time decision but an ongoing process of assessment, investment, and adaptation.
 
 **Next Steps**  
 - Weeks 5–6 milestone completed. Exceeded target by delivering four cybersecurity principles through gameplay instead of the planned 2–3.
@@ -312,3 +312,38 @@ By front-loading the educational context, players are less likely to feel overwh
 **Next Steps**
 
 - Conduct play testing sessions with the full experience (landing page → game) to evaluate whether the educational context improves player understanding of cybersecurity concepts.
+
+##### 09-03-26
+
+**Playtesting, Mechanic Balancing, and Difficulty Refinement**
+
+Conducted active playtesting sessions through self-testing and peer feedback to identify balance issues across waves, economy, and tower/enemy interactions.
+
+**Changes Made**
+
+- Adjusted enemy stats (health, velocity, reward) so each threat feels distinct and requires a different response.
+- Adjusted tower stats (cost, damage, fire rate, upgrade costs) so specialised towers feel like a necessary investment rather than an overpowered win button.
+- Smoothed the infinite scaling formula beyond Wave 3 so difficulty ramps up steadily instead of spiking.
+- Tightened the in-game economy so players must actively choose between placing new towers versus upgrading existing ones.
+
+**Playtesting Observations**
+
+| Observation | Action Taken |
+|-------------|--------------|
+| Players survived Wave 3+ with only Firewalls | Increased DDoS speed and Ransomware health to force specialised tower use |
+| Currency felt too generous mid-game | Reduced per-enemy rewards to force tighter budget decisions |
+| Infinite scaling spiked too hard after Wave 4 | Smoothed scaling formula for gradual difficulty increase |
+| Players eventually overwhelmed in endless mode | Working as intended, reinforces learning objective |
+
+**Link to Project Objectives**
+
+This directly fulfils the Weeks 7–8 plan: *"Playtesting and iterative refinement of gameplay mechanics."*
+
+- **No single defence is sufficient**: balancing ensures players cannot rely on one tower type, mirroring the real-world principle that one security tool is never enough.
+- **Systems eventually fail under sustained attack**: endless mode deliberately overwhelms the player, teaching that even well defended systems will be breached under continuous escalating threats.
+
+**Next Steps**
+
+- Finalise any remaining UI polish and Sprites.
+- Will be adding educational pop-ups or tooltips between waves to explicitly name the cybersecurity concepts being demonstrated as part of the refinement process.
+- Begin compiling findings for the final project report.
