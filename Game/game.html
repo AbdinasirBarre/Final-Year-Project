@@ -426,6 +426,14 @@
             text-align: center;
         }
 
+        .tower-manage-option-icon img {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+        }
+
         .tower-manage-option-info {
             display: flex;
             flex-direction: column;
@@ -484,6 +492,14 @@
             font-size: 64px;
             margin-bottom: 5px;
             animation: glitchPulse 2s ease infinite;
+        }
+
+        .game-over-icon img {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
         }
 
         @keyframes glitchPulse {
@@ -626,7 +642,9 @@
                 <div class="tower-manage-option-cost" id="upgradeCost">⚡35</div>
             </div>
             <div class="tower-manage-option sell" id="sellOption">
-                <div class="tower-manage-option-icon">🗑</div>
+                <div class="tower-manage-option-icon"> 
+                    <img src="./img/Sell.png" alt="Sell">
+                </div>
                 <div class="tower-manage-option-info">
                     <div class="tower-manage-option-name">Sell Tower</div>
                     <div class="tower-manage-option-detail">Refund half invested</div>
@@ -641,7 +659,9 @@
         <!-- Game Over Overlay -->
         <div class="game-over-overlay" id="gameOverOverlay">
             <div class="game-over-content">
-                <div class="game-over-icon">🔓</div>
+                <div class="game-over-icon">
+                    <img src="./img/Error.png" alt="Error">
+                </div>
                 <h2>System Breached</h2>
                 <p>All security defences have been bypassed.</p>
                 <div class="breach-line">[ CRITICAL SYSTEM FAILURE ]</div>
