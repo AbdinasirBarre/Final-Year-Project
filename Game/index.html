@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cyber Defence</title>
+    <title>Cyber Defence: Learn Cybersecurity Through Play</title>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after {
@@ -84,7 +84,7 @@
             height: 200px;
             margin-bottom: 10px;
             animation: float 3s ease-in-out infinite;
-            mix-blend-mode: screen;   
+            mix-blend-mode: screen;
             filter: contrast(1.5) drop-shadow(0 0 20px rgba(32, 140, 255, 0.5));
             object-fit: contain;
             pointer-events: none;
@@ -123,7 +123,7 @@
         }
 
         .hero-tagline {
-            max-width: 650px;
+            max-width: 680px;
             font-size: 18px;
             color: rgb(200, 200, 200);
             line-height: 1.7;
@@ -149,7 +149,7 @@
         .btn {
             padding: 16px 40px;
             font-family: 'Chakra Petch', monospace;
-            font-size: 18px; 
+            font-size: 18px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 2px;
@@ -201,7 +201,7 @@
             align-items: center;
             gap: 8px;
             color: #f2f2f2;
-            font-size: 16px; 
+            font-size: 16px;
             letter-spacing: 3px;
             text-transform: uppercase;
             animation: fadeInUp 1s ease 1.5s both;
@@ -244,7 +244,7 @@
 
         .section-desc {
             color: rgb(200, 200, 200);
-            font-size: 17px; 
+            font-size: 17px;
             line-height: 1.8;
             max-width: 700px;
             margin-bottom: 40px;
@@ -257,7 +257,7 @@
             margin: 0 auto;
         }
 
-        /* ====== STORY / MISSION BRIEFING ====== */
+        /* ====== MISSION BRIEFING ====== */
         .briefing-box {
             background: rgba(32, 140, 255, 0.03);
             border: 1px solid #1a2a3a;
@@ -334,6 +334,16 @@
             line-height: 1.7;
         }
 
+        .card-realworld {
+            font-size: 13px;
+            color: #208cff;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #1a2a3a;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
         .card-stat {
             display: flex;
             gap: 16px;
@@ -348,31 +358,31 @@
             font-weight: 600;
         }
 
-        /* Threat-specific accent colors */
-        .card.malware { border-top: 3px solid #CC0000; }
-        .card.malware .card-icon { background: #CC0000; }
-        .card.malware .card-type { color: #CC0000; }
+        /* Threat accent colours */
+        .card.spyware { border-top: 3px solid #CC0000; }
+        .card.spyware .card-icon { background: #CC0000; }
+        .card.spyware .card-type { color: #CC0000; }
 
-        .card.ddos { border-top: 3px solid #E6C800; }
-        .card.ddos .card-icon { background: #B8A000; }
-        .card.ddos .card-type { color: #E6C800; }
+        .card.phishing { border-top: 3px solid #E6C800; }
+        .card.phishing .card-icon { background: #B8A000; }
+        .card.phishing .card-type { color: #E6C800; }
 
-        .card.ransomware { border-top: 3px solid #FF8C00; }
-        .card.ransomware .card-icon { background: #CC7000; }
-        .card.ransomware .card-type { color: #FF8C00; }
+        .card.bruteforce { border-top: 3px solid #FF8C00; }
+        .card.bruteforce .card-icon { background: #CC7000; }
+        .card.bruteforce .card-type { color: #FF8C00; }
 
-        /* Tower-specific accent colors */
-        .card.firewall { border-top: 3px solid #FF3333; }
-        .card.firewall .card-icon { background: #CC0000; }
-        .card.firewall .card-type { color: #FF3333; }
+        /* Tower accent colours */
+        .card.encryption { border-top: 3px solid #FF3333; }
+        .card.encryption .card-icon { background: #CC0000; }
+        .card.encryption .card-type { color: #FF3333; }
 
-        .card.traffic { border-top: 3px solid #E6C800; }
-        .card.traffic .card-icon { background: #B8A000; }
-        .card.traffic .card-type { color: #E6C800; }
+        .card.spamfilter { border-top: 3px solid #E6C800; }
+        .card.spamfilter .card-icon { background: #B8A000; }
+        .card.spamfilter .card-type { color: #E6C800; }
 
-        .card.shredder { border-top: 3px solid #FF8C00; }
-        .card.shredder .card-icon { background: #CC7000; }
-        .card.shredder .card-type { color: #FF8C00; }
+        .card.mfagate { border-top: 3px solid #FF8C00; }
+        .card.mfagate .card-icon { background: #CC7000; }
+        .card.mfagate .card-type { color: #FF8C00; }
 
         /* ====== HOW TO PLAY ====== */
         .steps {
@@ -421,7 +431,7 @@
         }
 
         .step-desc {
-            font-size: 15px; 
+            font-size: 15px;
             color: rgb(200, 200, 200);
             line-height: 1.7;
         }
@@ -463,7 +473,7 @@
         }
 
         .concept-name {
-            font-size: 16px; 
+            font-size: 16px;
             font-weight: 700;
             color: #bbb;
             margin-bottom: 4px;
@@ -514,7 +524,6 @@
 </head>
 <body>
 
-    <!-- Matrix Rain Background -->
     <canvas id="matrixCanvas"></canvas>
     <div class="grid-overlay"></div>
     <div class="scanline-overlay"></div>
@@ -523,12 +532,13 @@
 
         <!-- ====== HERO ====== -->
         <section class="hero">
-            <img src="img/Shield-logo.png" alt="Cyber Shield" class="hero-shield-img">
+            <img src="img/Defence-logo.png" alt="Tower Defence" class="hero-shield-img">
             <h1 class="hero-title">Cyber <span>Defence</span></h1>
-            <p class="hero-subtitle">Tower Defence × Cybersecurity</p>
+            <p class="hero-subtitle">Learn Cybersecurity Through Play</p>
             <p class="hero-tagline">
-                Your network is under attack. Deploy <em>firewalls</em>, <em>traffic controllers</em>,
-                and <em>file shredders</em> to neutralise incoming cyber threats and learn real-world security concepts along the way.
+                An interactive browser-based tower defence game that teaches real-world security concepts.
+                Deploy <em>encryption</em>, <em>spam filters</em>, and <em>MFA gates</em> to neutralise
+                cyber threats and build practical security awareness through experience.
             </p>
             <div class="btn-group">
                 <a href="game.html" class="btn btn-primary">▶ Play Now</a>
@@ -547,13 +557,11 @@
             <div class="section-label">// Mission Briefing</div>
             <h2 class="section-title">The Situation</h2>
             <div class="briefing-box">
-                A wave of coordinated cyber attacks is targeting your organisation's core server infrastructure.
-                <strong>Malware payloads</strong> are attempting to corrupt critical files,
-                <strong>DDoS botnets</strong> are flooding the network with junk traffic, and
-                <strong>ransomware agents</strong> are trying to encrypt everything in their path.<br><br>
-                You've been assigned as the lead security analyst. Your mission: deploy the right
-                defensive tools at strategic points along the network pipeline to intercept and
-                neutralise each threat before they reach the server core.
+                Your network is under a coordinated cyber attack. Three distinct threats are converging on your server infrastructure.<br><br>
+                <strong>Spyware agents</strong> are silently infiltrating systems to steal confidential data. This is the kind of malware that monitors everything you type.
+                <strong>Phishing campaigns</strong> are flooding the network to trick users into revealing their credentials.
+                Meanwhile, <strong>brute force attacks</strong> are hammering password-protected systems to break through.<br><br>
+                Your mission: deploy defensive tools to intercept each threat before it reaches the core. Every tower you place represents a real security practice, and every decision you make mirrors the choices real security teams face every day.
             </div>
         </section>
 
@@ -563,51 +571,53 @@
         <section class="section fade-in" id="threats">
             <div class="section-label">// Threat Intelligence</div>
             <h2 class="section-title">Know Your Enemy</h2>
-            <p class="section-desc">
-                Each threat type behaves differently and requires a specific countermeasure.<br>
-                Understanding your adversary is the first step in any defence strategy.
-            </p>
             <div class="card-grid">
-                <div class="card malware">
-                    <div class="card-icon">M</div>
-                    <div class="card-name">Malware</div>
-                    <div class="card-type">Malicious Software</div>
+                <div class="card spyware">
+                    <div class="card-icon">S</div>
+                    <div class="card-name">Spyware</div>
+                    <div class="card-type">Data Theft Malware</div>
                     <p class="card-desc">
-                        Self-replicating code designed to damage, disrupt, or gain unauthorised access to systems.
-                        Includes viruses, worms, and trojans. Moderate speed, moderate health.
+                        Covert software that monitors and collects sensitive information. It operates at moderate speed to silently exfiltrate data back to the attacker.
+                    </p>
+                    <p class="card-realworld">
+                        Real world: Spyware captures passwords and private messages without the user knowing.
                     </p>
                     <div class="card-stat">
                         <div>HP: <span>100</span></div>
                         <div>Speed: <span>Medium</span></div>
-                        <div>Counter: <span>Firewall</span></div>
+                        <div>Counter: <span>Encryption</span></div>
                     </div>
                 </div>
-                <div class="card ddos">
-                    <div class="card-icon">D</div>
-                    <div class="card-name">DDoS</div>
-                    <div class="card-type">Distributed Denial of Service</div>
+                <div class="card phishing">
+                    <div class="card-icon">P</div>
+                    <div class="card-name">Phishing</div>
+                    <div class="card-type">Social Engineering Swarm</div>
                     <p class="card-desc">
-                        Floods the network with massive volumes of traffic to overwhelm and crash services.
-                        Attacks come in fast swarms but are individually weaker.
+                        Deceptive messages sent in waves to trick users into revealing credentials. Attacks arrive in fast swarms but are individually weak.
+                    </p>
+                    <p class="card-realworld">
+                        Real world: Over 3.4 billion phishing emails are sent daily, acting as the main entry point for breaches.
                     </p>
                     <div class="card-stat">
                         <div>HP: <span>80</span></div>
                         <div>Speed: <span>Fast</span></div>
-                        <div>Counter: <span>Traffic Ctrl</span></div>
+                        <div>Counter: <span>Spam Filter</span></div>
                     </div>
                 </div>
-                <div class="card ransomware">
-                    <div class="card-icon">R</div>
-                    <div class="card-name">Ransomware</div>
-                    <div class="card-type">Encryption Extortion</div>
+                <div class="card bruteforce">
+                    <div class="card-icon">B</div>
+                    <div class="card-name">Brute Force</div>
+                    <div class="card-type">Password Cracking Attack</div>
                     <p class="card-desc">
-                        Encrypts files and demands payment for the decryption key. Moves slowly but is
-                        extremely resilient requires specialised tools to dismantle.
+                        A methodical assault trying every possible password combination to crack authentication. It moves slowly but is highly resilient.
+                    </p>
+                    <p class="card-realworld">
+                        Real world: Weak passwords are cracked in seconds. Strong passwords and MFA stop these attacks entirely.
                     </p>
                     <div class="card-stat">
                         <div>HP: <span>300</span></div>
                         <div>Speed: <span>Slow</span></div>
-                        <div>Counter: <span>FileShredder</span></div>
+                        <div>Counter: <span>MFA Gate</span></div>
                     </div>
                 </div>
             </div>
@@ -619,50 +629,52 @@
         <section class="section fade-in" id="towers">
             <div class="section-label">// Defence Arsenal</div>
             <h2 class="section-title">Your Tools</h2>
-            <p class="section-desc">
-                Each defensive tower is modelled after a real cybersecurity tool or concept.
-                <br> Deploy them strategically and upgrade to level 3 for maximum protection.
-            </p>
             <div class="card-grid">
-                <div class="card firewall">
-                    <div class="card-icon">F</div>
-                    <div class="card-name">Firewall</div>
-                    <div class="card-type">Network Perimeter Defence</div>
+                <div class="card encryption">
+                    <div class="card-icon">E</div>
+                    <div class="card-name">Encryption</div>
+                    <div class="card-type">Data Protection</div>
                     <p class="card-desc">
-                        Monitors and filters incoming traffic based on predefined security rules.
-                        Your first line of defence against malware intrusions.
+                        Scrambles data into unreadable ciphertext. Attackers cannot read intercepted data without the correct decryption key.
+                    </p>
+                    <p class="card-realworld">
+                        Learn: HTTPS and end-to-end messaging apps use encryption to protect your private data.
                     </p>
                     <div class="card-stat">
                         <div>Cost: <span>⚡40</span></div>
-                        <div>Target: <span>Malware</span></div>
+                        <div>Target: <span>Spyware</span></div>
                         <div>Style: <span>Balanced</span></div>
                     </div>
                 </div>
-                <div class="card traffic">
-                    <div class="card-icon">T</div>
-                    <div class="card-name">Traffic Controller</div>
-                    <div class="card-type">DDoS Mitigation</div>
+                <div class="card spamfilter">
+                    <div class="card-icon">F</div>
+                    <div class="card-name">Spam Filter</div>
+                    <div class="card-type">Social Engineering Defence</div>
                     <p class="card-desc">
-                        Analyses network flow patterns to identify and throttle illegitimate traffic.
-                        Rapid-fire response ideal for high volume DDoS swarms.
+                        Analyses incoming messages for suspicious patterns and malicious links. Provides rapid-fire detection to catch phishing swarms.
+                    </p>
+                    <p class="card-realworld">
+                        Learn: Email providers use spam filters to block thousands of phishing attempts before you even see them.
                     </p>
                     <div class="card-stat">
                         <div>Cost: <span>⚡50</span></div>
-                        <div>Target: <span>DDoS</span></div>
+                        <div>Target: <span>Phishing</span></div>
                         <div>Style: <span>Fast Attack</span></div>
                     </div>
                 </div>
-                <div class="card shredder">
-                    <div class="card-icon">S</div>
-                    <div class="card-name">FileShredder</div>
-                    <div class="card-type">Ransomware Countermeasure</div>
+                <div class="card mfagate">
+                    <div class="card-icon">M</div>
+                    <div class="card-name">MFA Gate</div>
+                    <div class="card-type">Authentication Defence</div>
                     <p class="card-desc">
-                        Securely destroys compromised or encrypted files to prevent ransomware from
-                        completing its payload. Slow but devastating damage per hit.
+                        Requires multiple forms of verification beyond just a password. It stops brute force attacks by adding layers that guessing cannot bypass.
+                    </p>
+                    <p class="card-realworld">
+                        Learn: Multi-Factor Authentication blocks 99.9% of automated password attacks.
                     </p>
                     <div class="card-stat">
                         <div>Cost: <span>⚡70</span></div>
-                        <div>Target: <span>Ransomware</span></div>
+                        <div>Target: <span>Brute Force</span></div>
                         <div>Style: <span>Heavy Hitter</span></div>
                     </div>
                 </div>
@@ -676,35 +688,31 @@
             <div class="section-label">// Field Manual</div>
             <h2 class="section-title">How to Play</h2>
             <p class="section-desc">
-                Defend your server in four simple steps. Master the basics, then refine your strategy.
+                Defend your server in four simple steps. No prior cybersecurity knowledge is required.<br> The game teaches you as you play.
             </p>
             <div class="steps">
                 <div class="step">
-                    <div class="step-title">Place Towers</div>
+                    <div class="step-title">Place Defences</div>
                     <p class="step-desc">
-                        Click on a highlighted placement spot along the network path.
-                        Choose a tower from the menu — each type targets a specific threat.
+                        Click on a highlighted placement spot. Choose a defensive tower from the menu. Each type is designed to counter a specific threat.
                     </p>
                 </div>
                 <div class="step">
                     <div class="step-title">Start a Wave</div>
                     <p class="step-desc">
-                        Hit "Start Wave" when you're ready. Enemies will follow the network path
-                        toward your server core. Prepare your defences before each wave.
+                        Hit "Start Wave" when you're ready. Threats follow the network path toward your server.
                     </p>
                 </div>
                 <div class="step">
                     <div class="step-title">Upgrade & Adapt</div>
                     <p class="step-desc">
-                        Click on a placed tower to upgrade it (up to Level 3) or sell it for a partial
-                        refund. Match your defences to the incoming threat composition.
+                        Click on a placed tower to upgrade or sell it. You will need to adapt your strategy, just like real security teams do.
                     </p>
                 </div>
                 <div class="step">
                     <div class="step-title">Protect the Server</div>
                     <p class="step-desc">
-                        You have 5 health points. Every enemy that reaches the end costs one heart.
-                        Lose all hearts and the server is breached — game over.
+                        You have 5 health points. Every threat that reaches the end costs one heart. Lose all hearts and the server is breached. Game over.
                     </p>
                 </div>
             </div>
@@ -715,48 +723,41 @@
         <!-- ====== CONCEPTS ====== -->
         <section class="section fade-in" id="concepts">
             <div class="section-label">// Learning Objectives</div>
-            <h2 class="section-title">Cybersecurity Concepts You'll Explore</h2>
-            <p class="section-desc">
-                This game introduces real-world security principles through interactive gameplay.
-            </p>
+            <h2 class="section-title">Concepts You'll Explore</h2>
             <div class="concept-grid">
                 <div class="concept-item">
-                    <img src="img/Firewall-logo.png" alt="Firewall Icon">
+                    <img src="img/Encryption-logo.png" alt="Encryption Icon">
                     <div>
-                        <div class="concept-name">Firewalls</div>
+                        <div class="concept-name">Encryption</div>
                         <p class="concept-desc">
-                            Learn how firewalls filter malicious traffic based on rules just like
-                            the Firewall tower blocks malware from passing through.
+                            Transforms readable data into unbreakable ciphertext. This keeps your data private even if intercepted.
                         </p>
                     </div>
                 </div>
                 <div class="concept-item">
-                    <img src="img/DDoS-logo.png" alt="DDoS Icon" style="width:130px;">
+                    <img src="img/Phishing-logo.png" alt="Phishing Icon" style="width:130px;">
                     <div>
-                        <div class="concept-name">DDoS Attacks</div>
+                        <div class="concept-name">Phishing</div>
                         <p class="concept-desc">
-                            Understand how distributed denial-of-service attacks overwhelm systems
-                            with volume, and how traffic analysis helps mitigate them.
+                            Exploits human psychology rather than technical vulnerabilities. Recognising social engineering is a vital security skill.
                         </p>
                     </div>
                 </div>
                 <div class="concept-item">
-                    <img src="img/Ransomware-logo.png" alt="Ransomware Icon">
+                    <img src="img/BruteForce-logo.png" alt="Brute Force Icon">
                     <div>
-                        <div class="concept-name">Ransomware</div>
+                        <div class="concept-name">Authentication</div>
                         <p class="concept-desc">
-                            Discover why ransomware is one of the most dangerous threats, encrypting
-                            data and demanding payment and how file integrity tools fight back.
+                            Short passwords are easily crackable. Multi-factor authentication adds protection layers that guessing cannot defeat.
                         </p>
                     </div>
                 </div>
                 <div class="concept-item">
-                    <div class="concept-icon">🧱</div>
+                    <img src="img/Defence-logo.png" alt="Defence in Depth Icon">
                     <div>
                         <div class="concept-name">Defence in Depth</div>
                         <p class="concept-desc">
-                            Experience the principle of layered security, no single tower can stop
-                            everything. Strategic placement across multiple points is essential.
+                            Experience the principle of layered security. No single defence stops everything. You must deploy multiple tools.
                         </p>
                     </div>
                 </div>
@@ -765,18 +766,16 @@
                     <div>
                         <div class="concept-name">Resource Management</div>
                         <p class="concept-desc">
-                            Just like real organisations, you have a limited security budget.
-                            Prioritise spending on the most critical defences.
+                            You have a limited security budget. Learn to prioritise spending on critical defences.
                         </p>
                     </div>
                 </div>
                 <div class="concept-item">
-                    <div class="concept-icon">🎯</div>
+                    <img src="img/ThreatDetection-logo.png" alt="Threat Detection Icon">
                     <div>
                         <div class="concept-name">Threat Identification</div>
                         <p class="concept-desc">
-                            Recognise different attack types and match them with the correct
-                            countermeasure a core skill in cybersecurity incident response.
+                            Recognise attack types and match them with correct countermeasures. This is a core incident response skill.
                         </p>
                     </div>
                 </div>
@@ -787,10 +786,11 @@
 
         <!-- ====== FOOTER CTA ====== -->
         <section class="footer-cta fade-in">
-            <div class="section-label">// Ready?</div>
+            <div class="section-label">// Ready to Learn?</div>
             <h2 class="section-title">Defend the Network</h2>
             <p class="section-desc">
-                Put your cybersecurity knowledge to the test. How many waves can you survive?
+                Put your cybersecurity knowledge to the test.<br> Every wave teaches something new.
+                How long can you protect the server?
             </p>
             <a href="game.html" class="btn btn-primary">▶ Launch Game</a>
         </section>
