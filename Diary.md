@@ -347,3 +347,49 @@ This directly fulfils the Weeks 7–8 plan: *"Playtesting and iterative refineme
 - Finalise any remaining UI polish and Sprites.
 - Will be adding educational pop-ups or tooltips between waves to explicitly name the cybersecurity concepts being demonstrated as part of the refinement process.
 - Begin compiling findings for the final project report.
+
+##### 14-03-26
+
+**Refactor Threats and Defences to Align with Project Brief**
+
+Restructured all enemy and tower types to represent relatable cybersecurity concepts that non-experts encounter in everyday life, directly aligning the game with the project brief's educational aims.
+
+**What Changed**
+
+Enemies:
+
+| Old Name | New Name | Label | Behaviour | Teaches |
+|----------|----------|-------|-----------|---------|
+| Malware | Spyware | S | Balanced | Confidentiality: Stealing private data |
+| DDoS | Phishing | P | Fast swarm | Social engineering: Volume-based email attacks |
+| Ransomware | Brute Force | B | Slow, high health | Password cracking: Persistent login attempts |
+
+Towers:
+
+| Old Name | New Name | Label | Targets | Teaches |
+|----------|----------|-------|---------|---------|
+| Firewall | Encryption | E | Spyware | Encrypting data makes stolen info useless |
+| Traffic Ctrl | Spam Filter | F | Phishing | Email filtering blocks social engineering |
+| FileShredder | MFA Gate | M | Brute Force | Multi-Factor Authentication stops password attacks |
+
+**Changes Made**
+
+- Updated ENEMY_TYPES dictionary with new names, labels, and properties for Spyware, Phishing, and Brute Force.
+- Updated TOWER_TYPES dictionary with new names, labels, targets, and descriptions for Encryption, Spam Filter, and MFA Gate.
+- Updated all wave compositions in WAVE_DATA to use the new enemy names.
+- Updated all UI text, labels, and data-tower attributes across both `index.html` and `game.html`.
+- Updated landing page educational content to explain the new threat/defence pairings.
+
+**Link to Project Objectives**
+
+This refactor significantly strengthens the project's alignment with the brief, which specifically references phishing, social engineering, password strength, encryption, and authentication as target concepts. The game now teaches all five through gameplay:
+
+1. **Phishing / Social Engineering** — the swarm mechanic teaches that phishing works through sheer volume, mirroring the billions of phishing emails sent daily.
+
+2. **Confidentiality / Encryption** — Spyware tries to steal data, and the Encryption tower teaches players that encrypting data renders stolen information useless to attackers.
+
+3. **Password Security / Authentication** — Brute Force is slow but persistent, and the MFA Gate teaches players that Multi-Factor Authentication stops password cracking by requiring a second verification.
+
+**Next Steps**
+- Will be adding educational pop-ups or tooltips between waves to explicitly name the cybersecurity concepts being demonstrated as part of the refinement process.
+- Begin compiling findings for the final project report.
