@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cyber Defence Prototype</title>
+    <title>Cyber Defence</title>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;700&display=swap" rel="stylesheet">
     <style>
         html, body {
@@ -426,6 +426,14 @@
             text-align: center;
         }
 
+        .tower-manage-option-icon img {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+        }
+
         .tower-manage-option-info {
             display: flex;
             flex-direction: column;
@@ -484,6 +492,14 @@
             font-size: 64px;
             margin-bottom: 5px;
             animation: glitchPulse 2s ease infinite;
+        }
+
+        .game-over-icon img {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
         }
 
         @keyframes glitchPulse {
@@ -579,28 +595,28 @@
 
         <!-- Tower Selection Menu -->
         <div class="tower-menu" id="towerMenu">
-            <div class="tower-menu-title">SELECT TOWER</div>
-            <div class="tower-option" data-tower="firewall">
-                <div class="tower-option-swatch" style="background:#CC0000;">F</div>
+            <div class="tower-menu-title">SELECT DEFENCE</div>
+            <div class="tower-option" data-tower="encryption">
+                <div class="tower-option-swatch" style="background:#CC0000;">E</div>
                 <div class="tower-option-info">
-                    <div class="tower-option-name">Firewall</div>
-                    <div class="tower-option-detail">Targets Malware</div>
+                    <div class="tower-option-name">Encryption</div>
+                    <div class="tower-option-detail">Targets Spyware</div>
                 </div>
                 <div class="tower-option-cost">⚡45</div>
             </div>
-            <div class="tower-option" data-tower="traffic">
-                <div class="tower-option-swatch" style="background:#E6C800;">T</div>
+            <div class="tower-option" data-tower="spamfilter">
+                <div class="tower-option-swatch" style="background:#E6C800;">F</div>
                 <div class="tower-option-info">
-                    <div class="tower-option-name">Traffic Controller</div>
-                    <div class="tower-option-detail">Targets DDoS</div>
+                    <div class="tower-option-name">Spam Filter</div>
+                    <div class="tower-option-detail">Targets Phishing</div>
                 </div>
                 <div class="tower-option-cost">⚡55</div>
             </div>
-            <div class="tower-option" data-tower="shredder">
-                <div class="tower-option-swatch" style="background:#FF8C00;">S</div>
+            <div class="tower-option" data-tower="mfagate">
+                <div class="tower-option-swatch" style="background:#FF8C00;">M</div>
                 <div class="tower-option-info">
-                    <div class="tower-option-name">FileShredder</div>
-                    <div class="tower-option-detail">Targets Ransomware</div>
+                    <div class="tower-option-name">MFA Gate</div>
+                    <div class="tower-option-detail">Targets Brute Force</div>
                 </div>
                 <div class="tower-option-cost">⚡75</div>
             </div>
@@ -609,9 +625,9 @@
         <!-- Tower Management Menu -->
         <div class="tower-manage-menu" id="towerManageMenu">
             <div class="tower-manage-header">
-                <div class="tower-manage-swatch" id="tmSwatch">F</div>
+                <div class="tower-manage-swatch" id="tmSwatch">E</div>
                 <div>
-                    <div class="tower-manage-name" id="tmName">Firewall</div>
+                    <div class="tower-manage-name" id="tmName">Encryption</div>
                     <div class="tower-manage-level" id="tmLevel">Level 1</div>
                 </div>
             </div>
@@ -626,7 +642,9 @@
                 <div class="tower-manage-option-cost" id="upgradeCost">⚡35</div>
             </div>
             <div class="tower-manage-option sell" id="sellOption">
-                <div class="tower-manage-option-icon">🗑</div>
+                <div class="tower-manage-option-icon"> 
+                    <img src="./img/Sell.png" alt="Sell">
+                </div>
                 <div class="tower-manage-option-info">
                     <div class="tower-manage-option-name">Sell Tower</div>
                     <div class="tower-manage-option-detail">Refund half invested</div>
@@ -641,9 +659,11 @@
         <!-- Game Over Overlay -->
         <div class="game-over-overlay" id="gameOverOverlay">
             <div class="game-over-content">
-                <div class="game-over-icon">🔓</div>
-                <h2>Server Infiltrated</h2>
-                <p>All security layers have been breached.</p>
+                <div class="game-over-icon">
+                    <img src="./img/Error.png" alt="Error">
+                </div>
+                <h2>System Breached</h2>
+                <p>All security defences have been bypassed.</p>
                 <div class="breach-line">[ CRITICAL SYSTEM FAILURE ]</div>
                 <button id="restartBtn">Restart Defence</button>
             </div>

@@ -145,15 +145,18 @@ window.addEventListener('mousemove', (event) => {
 });
 
 // ============================
-// TOWER TYPE DEFINITIONS (REBALANCED)
+// TOWER TYPE DEFINITIONS
+// Encryption   → targets Spyware (Balanced)
+// Spam Filter  → targets Phishing (Swarm)
+// MFA Gate     → targets Brute Force (Tank)
 // ============================
 const TOWER_TYPES = {
-    firewall: {
-        name: 'Firewall',
-        label: 'F',
+    encryption: {
+        name: 'Encryption',
+        label: 'E',
         color: '#CC0000',
         borderColor: '#FF3333',
-        targetType: 'malware',
+        targetType: 'spyware',
         cost: 45,
         projectileSpeed: 5,
         projectileColor: '#FF4444',
@@ -164,28 +167,28 @@ const TOWER_TYPES = {
             { damage: 45, range: 195, fireRate: 28, upgradeCost: 60 }
         ]
     },
-    traffic: {
-        name: 'Traffic Ctrl',
-        label: 'T',
+    spamfilter: {
+        name: 'Spam Filter',
+        label: 'F',
         color: '#B8A000',
         borderColor: '#E6C800',
-        targetType: 'ddos',
+        targetType: 'phishing',
         cost: 55,
         projectileSpeed: 8,
         projectileColor: '#FFEE55',
         projectileRadius: 3,
         levels: [
             { damage: 8, range: 180, fireRate: 18, upgradeCost: 0 },
-            { damage: 14, range: 200, fireRate: 14, upgradeCost: 45 },
-            { damage: 22, range: 220, fireRate: 10, upgradeCost: 75 }
+            { damage: 14, range: 200, fireRate: 15, upgradeCost: 45 },
+            { damage: 20, range: 220, fireRate: 12, upgradeCost: 75 }
         ]
     },
-    shredder: {
-        name: 'FileShredder',
-        label: 'S',
+    mfagate: {
+        name: 'MFA Gate',
+        label: 'M',
         color: '#CC7000',
         borderColor: '#FF8C00',
-        targetType: 'ransomware',
+        targetType: 'bruteforce',
         cost: 75,
         projectileSpeed: 3,
         projectileColor: '#FF8C00',
@@ -208,20 +211,23 @@ const PLACEMENT_POSITIONS = [
 ];
 
 // ============================
-// ENEMY TYPE DEFINITIONS (REBALANCED)
+// ENEMY TYPE DEFINITIONS
+// Spyware      → Balanced (steals sensitive data)
+// Phishing     → Swarm (floods users with scam messages)
+// Brute Force  → Tank (slow persistent password cracking)
 // ============================
 const ENEMY_TYPES = {
-    malware: {
-        name: 'Malware', label: 'M', color: '#CC0000',
-        health: 100, velocity: 1.5, reward: 6, spacing: 150
+    spyware: {
+        name: 'Spyware', label: 'S', color: '#CC0000',
+        health: 100, velocity: 1.8, reward: 6, spacing: 150
     },
-    ddos: {
-        name: 'DDoS', label: 'D', color: '#E6C800',
-        health: 60, velocity: 2.8, reward: 4, spacing: 100
+    phishing: {
+        name: 'Phishing', label: 'P', color: '#E6C800',
+        health: 60, velocity: 2.5, reward: 4, spacing: 100
     },
-    ransomware: {
-        name: 'Ransomware', label: 'R', color: '#FF8C00',
-        health: 400, velocity: 0.8, reward: 18, spacing: 200
+    bruteforce: {
+        name: 'Brute Force', label: 'B', color: '#FF8C00',
+        health: 400, velocity: 1.2, reward: 18, spacing: 200
     }
 };
 
@@ -229,23 +235,23 @@ const ENEMY_TYPES = {
 // WAVE DEFINITIONS (6 SCRIPTED + ENDLESS)
 // ============================
 const WAVE_DATA = [
-    // Wave 1: Gentle intro — malware only
-    [{ type: 'malware', count: 6 }],
+    // Wave 1: Gentle intro — spyware only (learn Encryption)
+    [{ type: 'spyware', count: 6 }],
 
-    // Wave 2: DDoS introduced — nudges player toward Traffic Controller
-    [{ type: 'ddos', count: 5 }, { type: 'malware', count: 8 }],
+    // Wave 2: Phishing introduced — nudges toward Spam Filter
+    [{ type: 'phishing', count: 5 }, { type: 'spyware', count: 8 }],
 
-    // Wave 3: DDoS swarm — tests Traffic Controller investment
-    [{ type: 'ddos', count: 12 }, { type: 'malware', count: 4 }],
+    // Wave 3: Phishing swarm — tests Spam Filter investment
+    [{ type: 'phishing', count: 10 }, { type: 'spyware', count: 4 }],
 
-    // Wave 4: Ransomware introduced — forces FileShredder purchase
-    [{ type: 'ransomware', count: 2 },{ type: 'ddos', count: 8 }, { type: 'malware', count: 6 }],
+    // Wave 4: Brute Force introduced — forces MFA Gate purchase
+    [{ type: 'bruteforce', count: 2 }, { type: 'phishing', count: 8 }, { type: 'spyware', count: 6 }],
 
     // Wave 5: Full threat spectrum escalation
-    [{ type: 'ransomware', count: 4 },{ type: 'ddos', count: 14 }, { type: 'malware', count: 8 }],
+    [{ type: 'bruteforce', count: 4 }, { type: 'phishing', count: 14 }, { type: 'spyware', count: 8 }],
 
     // Wave 6: Peak scripted wave
-    [{ type: 'ransomware', count: 6 },{ type: 'ddos', count: 20 }, { type: 'malware', count: 10 }]
+    [{ type: 'bruteforce', count: 6 }, { type: 'phishing', count: 20 }, { type: 'spyware', count: 10 }]
 ];
 
 function getWaveData() {
@@ -593,7 +599,7 @@ class Projectile {
 // TOWER CLASS (with upgrades)
 // ============================
 class Tower {
-    constructor({ position = { x: 0, y: 0 }, towerType = 'firewall', spot = null }) {
+    constructor({ position = { x: 0, y: 0 }, towerType = 'encryption', spot = null }) {
         const config = TOWER_TYPES[towerType];
         this.towerType = towerType;
         this.config = config;
@@ -750,7 +756,7 @@ class Tower {
 // ENEMY CLASS (with scaling support)
 // ============================
 class Enemy {
-    constructor({ position = { x: 0, y: 0 }, type = 'malware', hpScale = 1, speedScale = 1 }) {
+    constructor({ position = { x: 0, y: 0 }, type = 'spyware', hpScale = 1, speedScale = 1 }) {
         const config = ENEMY_TYPES[type];
         this.type = type;
         this.position = position;
