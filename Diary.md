@@ -269,7 +269,7 @@ This feature introduces a **fourth cybersecurity principle** through gameplay:
 - Moving on to Weeks 7–8 milestone: play testing and iterative refinement.
 - Will be adding educational pop-ups or tooltips between waves to explicitly name the cybersecurity concepts being demonstrated as part of the refinement process.
 
-#### Weeks 7–8 Milestone: 
+#### Weeks 7–8 Milestone: Play testing and Iterative Refinement
 
 ##### 06-03-26
 
@@ -393,3 +393,38 @@ This refactor significantly strengthens the project's alignment with the brief, 
 **Next Steps**
 - Will be adding educational pop-ups or tooltips between waves to explicitly name the cybersecurity concepts being demonstrated as part of the refinement process.
 - Begin compiling findings for the final project report.
+
+#### Weeks 9-10 Milestone: Finalise Game Features and Polish Visuals and Interactions.
+
+##### 16-03-26
+
+**Implement Educational Pop-Ups and Post-Wave Quiz**
+
+Successfully integrated a comprehensive onboarding and educational assessment system. Players are now guided through the game's concepts via strategic briefings before encountering new threats, and their learning is actively tested after clearing Wave 5.
+What Changed
+Welcome Onboarding: Added a startup modal that introduces the core objective, explains the HUD (Health and Start Wave buttons), and instructs the player to place defences before engaging the enemy.
+Threat Intelligence Briefings: Implemented targeted pop-ups that appear before specific waves, giving the player time to read, plan, and place the correct towers:
+Wave 1: Introduces Spyware and its counter, the Encryption Tower.
+Wave 2: Introduces Phishing swarms and the Spam Filter Tower.
+Wave 4: Introduces Brute Force attacks and the MFA Gate Tower.
+Post-Wave 5 Assessment (Quiz): Created a 3-question multiple-choice quiz that automatically triggers after Wave 5 to evaluate the player's retention of the three core concepts taught in the briefings.
+
+**Changes Made**
+
+- Built the HTML and CSS for reusable pop-up overlays (#infoPopup and #quizPopup), styled to match the cyber aesthetic using consistent typography, dividers, and no emojis.
+- Created a WAVE_BRIEFINGS dictionary in main.js to store the educational lore, threat descriptions, and tower counters.
+- Implemented display logic using a shown Pop-ups Set to ensure each briefing triggers only once per session.
+- Programmed the game state to properly pause while modals are visible, and ensured all pop-up states cleanly reset when the player clicks "Restart Game".
+- Wrote the JavaScript logic for the quiz to capture player answers, calculate the score, display immediate visual feedback, and store the result in a variable for evaluation tracking.
+
+**Link to Project Objectives**
+
+This implementation directly fulfils two of the most critical requirements in the project brief:
+
+ - **Teaching Non-Experts**: By pausing the game and explicitly explaining the threats and their countermeasures before the wave begins, the game removes frustrating guesswork. Players learn exactly why an MFA Gate stops a Brute Force attack, satisfying the goal of teaching practical security behaviours.
+
+ - **Evaluating Educational Effectiveness**: The brief specifically requests an evaluation technique to assess effectiveness. The Post-Wave 5 Quiz acts as a built-in metric to prove whether the player actually read and understood the cybersecurity concepts presented to them.
+
+**Next Steps**
+Conduct final play testing to ensure wave pacing and difficulty feel balanced alongside the new tutorial interruptions.
+Begin writing the final documentation and report, detailing the design rationale behind using a Tower Defence metaphor to teach human-centric cybersecurity.
