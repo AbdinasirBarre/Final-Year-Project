@@ -22,6 +22,19 @@ const upgradeCost = document.getElementById('upgradeCost');
 const sellOption = document.getElementById('sellOption');
 const sellRefund = document.getElementById('sellRefund');
 
+// Pop-up elements
+const infoPopup = document.getElementById('infoPopup');
+const popupBox = document.getElementById('popupBox');
+
+// Quiz elements
+const quizPopup = document.getElementById('quizPopup');
+const quizQuestionsWrapper = document.getElementById('quizQuestionsWrapper');
+const quizSubmitBtn = document.getElementById('quizSubmitBtn');
+const quizResult = document.getElementById('quizResult');
+const quizScoreEl = document.getElementById('quizScoreEl');
+const quizResultText = document.getElementById('quizResultText');
+const quizDismissBtn = document.getElementById('quizDismissBtn');
+
 // --- Image Loading ---
 const image = new Image();
 image.src = "./img/CyberMap.png";
@@ -36,6 +49,7 @@ let gameInitialized = false;
 let waveActive = false;
 let waveNumber = 1;
 let gameOver = false;
+let gamePaused = false;
 
 // --- Menu State ---
 let activeSpot = null;
@@ -85,12 +99,24 @@ function restartGame() {
     waveNumber = 1;
     waveNumberEl.textContent = waveNumber;
     waveActive = false;
+    gamePaused = false;
     enemies.length = 0;
     towers.length = 0;
     projectiles.length = 0;
     placementSpots.length = 0;
     closeTowerMenu();
     closeTowerManageMenu();
+
+    // Reset pop-up tracking
+    shownPopups.clear();
+    introShown = false;
+    quizShown = false;
+    quizScoreEl.textContent = '';
+    quizResultText.textContent = '';
+    quizResult.classList.remove('show');
+    quizQuestionsWrapper.classList.remove('hide');
+    quizSubmitBtn.disabled = true;
+    resetQuizSelections();
 
     PLACEMENT_POSITIONS.forEach(pos => {
         placementSpots.push(new PlacementSpot({
@@ -102,6 +128,9 @@ function restartGame() {
     startWaveBtn.textContent = 'Start Wave';
     gameOverOverlay.classList.remove('show');
     setTimeout(() => { gameOver = false; }, 50);
+
+    // Show intro again on restart
+    showIntroPopup();
 }
 
 restartBtn.addEventListener('click', () => restartGame());
@@ -145,10 +174,290 @@ window.addEventListener('mousemove', (event) => {
 });
 
 // ============================
+// EDUCATIONAL POP-UP SYSTEM
+// ============================
+
+// Pop-up queue for chained popups
+let popupQueue = [];
+let popupCallback = null;
+
+function buildPopupHTML(data) {
+    let html = '';
+
+    if (data.label) {
+        html += `<div class="popup-label">${data.label}</div>`;
+    }
+
+    if (data.title) {
+        html += `<div class="popup-title">${data.title}</div>`;
+    }
+
+    if (data.body) {
+        html += `<p class="popup-body">${data.body}</p>`;
+    }
+
+    // Threat section
+    if (data.threatLabel || data.threatName) {
+        html += `<hr class="popup-divider">`;
+        html += `<div class="popup-threat-section">`;
+        if (data.threatLabel) {
+            html += `<div class="popup-threat-label" style="color:${data.threatColor || '#fff'}">${data.threatLabel}</div>`;
+        }
+        if (data.threatName) {
+            html += `<div class="popup-threat-name" style="color:${data.threatColor || '#fff'}">${data.threatName}</div>`;
+        }
+        if (data.threatDesc) {
+            html += `<p class="popup-threat-desc">${data.threatDesc}</p>`;
+        }
+        html += `</div>`;
+    }
+
+    // Defence section
+    if (data.defenceLabel || data.defenceName) {
+        html += `<hr class="popup-divider">`;
+        html += `<div class="popup-defence-section">`;
+        if (data.defenceLabel) {
+            html += `<div class="popup-defence-label">${data.defenceLabel}</div>`;
+        }
+        if (data.defenceName) {
+            html += `<div class="popup-defence-name">${data.defenceName}</div>`;
+        }
+        if (data.defenceDesc) {
+            html += `<p class="popup-defence-desc">${data.defenceDesc}</p>`;
+        }
+        html += `</div>`;
+    }
+
+    html += `<button class="popup-btn" id="popupDismissBtn">${data.btnText || 'Got It'}</button>`;
+
+    return html;
+}
+
+function showPopup(data, callback) {
+    gamePaused = true;
+    popupBox.innerHTML = buildPopupHTML(data);
+    infoPopup.classList.remove('hidden');
+
+    const btn = document.getElementById('popupDismissBtn');
+    btn.addEventListener('click', () => {
+        infoPopup.classList.add('hidden');
+        if (callback) {
+            callback();
+        } else {
+            gamePaused = false;
+        }
+    }, { once: true });
+}
+
+function showPopupChain(popups, finalCallback) {
+    if (popups.length === 0) {
+        if (finalCallback) finalCallback();
+        else gamePaused = false;
+        return;
+    }
+
+    const current = popups.shift();
+    showPopup(current, () => {
+        showPopupChain(popups, finalCallback);
+    });
+}
+
+// ============================
+// INTRO POP-UP (shown on game load)
+// ============================
+let introShown = false;
+
+function showIntroPopup() {
+    if (introShown) return;
+    introShown = true;
+
+    const introData = {
+        label: '// Welcome, Player',
+        title: 'Cyber Defence',
+        body: 'Your organisation\'s network is under attack. Your mission is to deploy defensive towers along the network path to stop incoming cyber threats.'
+            + '<br><br>'
+            + 'Your server has <strong style="color:#FF3333;">5 health points</strong> — shown by the hearts in the <strong>top-left</strong>. Every threat that reaches the end costs one heart. Lose them all and the server is breached.'
+            + '<br><br>'
+            + 'Use the <strong style="color:#208cff;">Start Wave</strong> button in the <strong>top-right</strong> to begin each wave. Place your defences on the highlighted spots before you start.'
+            + '<br><br>'
+            + 'Good luck.',
+        btnText: 'Begin'
+    };
+
+    showPopup(introData, () => {
+        // After intro, show Wave 1 threat briefing
+        showWaveBriefing();
+    });
+}
+
+// ============================
+// WAVE BRIEFING POP-UPS
+// (shown BEFORE player clicks Start Wave)
+// ============================
+const WAVE_BRIEFINGS = {
+    1: [
+        {
+            label: '// Wave 1 — Threat Briefing',
+            title: 'New Threat Detected',
+            threatLabel: 'Threat — Balanced',
+            threatName: 'Spyware',
+            threatColor: '#CC0000',
+            threatDesc: 'Covert software that secretly monitors your activity and steals sensitive data like passwords, keystrokes, and banking details. Moderate speed and moderate health.',
+            defenceLabel: 'Counter — Encryption',
+            defenceName: 'Encryption Tower',
+            defenceDesc: 'Scrambles data into unreadable ciphertext. Even if spyware intercepts your data, encryption renders it completely useless to the attacker. Place Encryption towers to target Spyware.',
+            btnText: 'Understood'
+        }
+    ],
+    2: [
+        {
+            label: '// Wave 2 — Threat Briefing',
+            title: 'New Threat Detected',
+            threatLabel: 'Threat — Swarm',
+            threatName: 'Phishing',
+            threatColor: '#E6C800',
+            threatDesc: 'Massive waves of deceptive emails and messages designed to trick users into clicking malicious links or handing over credentials. Fast but individually weaker.',
+            defenceLabel: 'Counter — Spam Filter',
+            defenceName: 'Spam Filter Tower',
+            defenceDesc: 'Analyses incoming messages for suspicious patterns, spoofed senders, and malicious links. Rapid-fire detection designed to catch high-volume phishing swarms. Place Spam Filter towers to target Phishing.',
+            btnText: 'Understood'
+        }
+    ],
+    4: [
+        {
+            label: '// Wave 4 — Threat Briefing',
+            title: 'New Threat Detected',
+            threatLabel: 'Threat — Tank',
+            threatName: 'Brute Force',
+            threatColor: '#FF8C00',
+            threatDesc: 'A relentless, methodical assault that tries every possible password combination to crack authentication. Extremely slow but with very high health — hard to take down.',
+            defenceLabel: 'Counter — MFA Gate',
+            defenceName: 'MFA Gate Tower',
+            defenceDesc: 'Requires multiple forms of verification beyond just a password, such as a phone code or fingerprint. Stops brute force attacks dead by adding layers that password guessing cannot bypass. Place MFA Gate towers to target Brute Force.',
+            btnText: 'Understood'
+        }
+    ]
+};
+
+const shownPopups = new Set();
+
+function showWaveBriefing() {
+    const briefings = WAVE_BRIEFINGS[waveNumber];
+    if (!briefings || shownPopups.has(waveNumber)) {
+        gamePaused = false;
+        return;
+    }
+
+    shownPopups.add(waveNumber);
+    const popups = [...briefings];
+    showPopupChain(popups, () => {
+        gamePaused = false;
+    });
+}
+
+// ============================
+// QUIZ SYSTEM
+// ============================
+const QUIZ_ANSWERS = ['encryption', 'deceptive', 'secondstep'];
+let quizShown = false;
+let quizResultData = { score: 0, total: 3 };
+
+document.querySelectorAll('.quiz-question').forEach(question => {
+    const options = question.querySelectorAll('.quiz-option');
+    options.forEach(option => {
+        option.addEventListener('click', () => {
+            options.forEach(o => o.classList.remove('selected'));
+            option.classList.add('selected');
+            checkAllQuestionsAnswered();
+        });
+    });
+});
+
+function checkAllQuestionsAnswered() {
+    const questions = document.querySelectorAll('.quiz-question');
+    let allAnswered = true;
+    questions.forEach(q => {
+        const selected = q.querySelector('.quiz-option.selected');
+        if (!selected) allAnswered = false;
+    });
+    quizSubmitBtn.disabled = !allAnswered;
+}
+
+function resetQuizSelections() {
+    document.querySelectorAll('.quiz-option').forEach(opt => {
+        opt.classList.remove('selected', 'correct', 'incorrect');
+    });
+}
+
+quizSubmitBtn.addEventListener('click', () => {
+    const questions = document.querySelectorAll('.quiz-question');
+    let score = 0;
+
+    questions.forEach((q, index) => {
+        const selected = q.querySelector('.quiz-option.selected');
+        if (!selected) return;
+
+        const answer = selected.dataset.answer;
+        const correctAnswer = QUIZ_ANSWERS[index];
+
+        if (answer === correctAnswer) {
+            selected.classList.add('correct');
+            score++;
+        } else {
+            selected.classList.add('incorrect');
+            q.querySelectorAll('.quiz-option').forEach(opt => {
+                if (opt.dataset.answer === correctAnswer) {
+                    opt.classList.add('correct');
+                }
+            });
+        }
+    });
+
+    quizResultData.score = score;
+
+    setTimeout(() => {
+        quizQuestionsWrapper.classList.add('hide');
+        quizScoreEl.textContent = `${score} / ${QUIZ_ANSWERS.length}`;
+        if (score === QUIZ_ANSWERS.length) {
+            quizScoreEl.classList.add('perfect');
+        } else {
+            quizScoreEl.classList.remove('perfect');
+        }
+
+        if (score === 3) {
+            quizResultText.textContent = 'Perfect score! You\'ve mastered the fundamentals of encryption, phishing defence, and multi-factor authentication.';
+        } else if (score === 2) {
+            quizResultText.textContent = 'Great work! You understand most of the core concepts. Keep playing to reinforce your knowledge.';
+        } else if (score === 1) {
+            quizResultText.textContent = 'Good start! Pay attention to how each tower counters its specific threat, the clues are in the gameplay.';
+        } else {
+            quizResultText.textContent = 'No worries, learning takes time! Watch how each defence interacts with its target threat as you keep playing.';
+        }
+
+        quizResult.classList.add('show');
+    }, 1200);
+});
+
+quizDismissBtn.addEventListener('click', () => {
+    quizPopup.classList.add('hidden');
+    gamePaused = false;
+});
+
+function showQuiz() {
+    if (quizShown) return;
+    quizShown = true;
+    gamePaused = true;
+
+    resetQuizSelections();
+    quizSubmitBtn.disabled = true;
+    quizResult.classList.remove('show');
+    quizQuestionsWrapper.classList.remove('hide');
+
+    quizPopup.classList.remove('hidden');
+}
+
+// ============================
 // TOWER TYPE DEFINITIONS
-// Encryption   → targets Spyware (Balanced)
-// Spam Filter  → targets Phishing (Swarm)
-// MFA Gate     → targets Brute Force (Tank)
 // ============================
 const TOWER_TYPES = {
     encryption: {
@@ -179,8 +488,8 @@ const TOWER_TYPES = {
         projectileRadius: 3,
         levels: [
             { damage: 8, range: 180, fireRate: 18, upgradeCost: 0 },
-            { damage: 14, range: 200, fireRate: 15, upgradeCost: 45 },
-            { damage: 20, range: 220, fireRate: 12, upgradeCost: 75 }
+            { damage: 12, range: 200, fireRate: 15, upgradeCost: 45 },
+            { damage: 15, range: 220, fireRate: 12, upgradeCost: 75 }
         ]
     },
     mfagate: {
@@ -223,7 +532,7 @@ const ENEMY_TYPES = {
     },
     phishing: {
         name: 'Phishing', label: 'P', color: '#E6C800',
-        health: 60, velocity: 2.5, reward: 4, spacing: 100
+        health: 60, velocity: 2.5, reward: 4, spacing: 120
     },
     bruteforce: {
         name: 'Brute Force', label: 'B', color: '#FF8C00',
@@ -232,11 +541,11 @@ const ENEMY_TYPES = {
 };
 
 // ============================
-// WAVE DEFINITIONS (6 SCRIPTED + ENDLESS)
+// WAVE DEFINITIONS (5 SCRIPTED + ENDLESS)
 // ============================
 const WAVE_DATA = [
     // Wave 1: Gentle intro — spyware only (learn Encryption)
-    [{ type: 'spyware', count: 6 }],
+    [{ type: 'spyware', count: 8 }],
 
     // Wave 2: Phishing introduced — nudges toward Spam Filter
     [{ type: 'phishing', count: 5 }, { type: 'spyware', count: 8 }],
@@ -248,16 +557,12 @@ const WAVE_DATA = [
     [{ type: 'bruteforce', count: 2 }, { type: 'phishing', count: 8 }, { type: 'spyware', count: 6 }],
 
     // Wave 5: Full threat spectrum escalation
-    [{ type: 'bruteforce', count: 4 }, { type: 'phishing', count: 14 }, { type: 'spyware', count: 8 }],
-
-    // Wave 6: Peak scripted wave
-    [{ type: 'bruteforce', count: 6 }, { type: 'phishing', count: 20 }, { type: 'spyware', count: 10 }]
+    [{ type: 'bruteforce', count: 4 }, { type: 'phishing', count: 14 }, { type: 'spyware', count: 8 }]
 ];
 
 function getWaveData() {
     const waveIndex = waveNumber - 1;
 
-    // Scripted waves 1–6
     if (waveIndex < WAVE_DATA.length) {
         return {
             groups: WAVE_DATA[waveIndex],
@@ -266,7 +571,7 @@ function getWaveData() {
         };
     }
 
-    // Endless mode: scale from Wave 6 template
+    // Endless mode: scale from Wave 5 template
     const extraWaves = waveIndex - WAVE_DATA.length + 1;
     const countScale = 1 + extraWaves * 0.20;
     const hpScale = 1 + extraWaves * 0.15;
@@ -498,7 +803,7 @@ class PlacementSpot {
 
     update() {
         if (!this.occupied) {
-            this.hovered = !gameOver && !activeSpot && !activeTower && this.contains(mouse.x, mouse.y);
+            this.hovered = !gameOver && !gamePaused && !activeSpot && !activeTower && this.contains(mouse.x, mouse.y);
         }
         this.draw();
     }
@@ -508,7 +813,7 @@ class PlacementSpot {
 // CANVAS CLICK HANDLER
 // ============================
 canvas.addEventListener('click', (e) => {
-    if (!gameInitialized || !mouse.x || gameOver) return;
+    if (!gameInitialized || !mouse.x || gameOver || gamePaused) return;
 
     // If a menu is open, close it
     if (activeSpot) {
@@ -543,14 +848,20 @@ canvas.addEventListener('click', (e) => {
     }
 });
 
-// --- Start Wave Button ---
+// ============================
+// WAVE START — player clicks Start Wave
+// Briefings are shown BEFORE this, so
+// clicking Start Wave spawns immediately
+// ============================
 startWaveBtn.addEventListener('click', () => {
-    if (!gameInitialized || waveActive || gameOver) return;
+    if (!gameInitialized || waveActive || gameOver || gamePaused) return;
+
     waveActive = true;
     startWaveBtn.disabled = true;
     startWaveBtn.textContent = 'Wave In Progress...';
     closeTowerMenu();
     closeTowerManageMenu();
+
     initEnemies();
 });
 
@@ -669,13 +980,12 @@ class Tower {
         c.font = 'bold 18px "Chakra Petch", monospace';
         c.textAlign = 'center';
         c.textBaseline = 'middle';
-
+        
         const stars = '★'.repeat(this.level) + '☆'.repeat(3 - this.level);
 
         c.strokeStyle = '#000000';
         c.lineWidth = 2;
         c.strokeText(stars, this.position.x, this.position.y + 22);
-
         c.fillStyle = '#FFD700';
         c.fillText(stars, this.position.x, this.position.y + 22);
         c.restore();
@@ -753,7 +1063,7 @@ class Tower {
 }
 
 // ============================
-// ENEMY CLASS (with scaling support)
+// ENEMY CLASS (with scaling)
 // ============================
 class Enemy {
     constructor({ position = { x: 0, y: 0 }, type = 'spyware', hpScale = 1, speedScale = 1 }) {
@@ -877,18 +1187,20 @@ function initEnemies() {
     }
 }
 
-// --- Animate Loop ---
+// ============================
+// ANIMATE LOOP
+// ============================
 function animate() {
     requestAnimationFrame(animate);
     c.drawImage(image, 0, 0);
     placementSpots.forEach(spot => spot.update());
 
     towers.forEach(tower => {
-        if (gameOver) tower.draw();
+        if (gameOver || gamePaused) tower.draw();
         else tower.update();
     });
 
-    if (gameOver) return;
+    if (gameOver || gamePaused) return;
 
     for (let i = projectiles.length - 1; i >= 0; i--) {
         const p = projectiles[i];
@@ -909,7 +1221,7 @@ function animate() {
         if (e.reachedEnd) enemies.splice(i, 1);
     }
 
-    // Wave cleared — award bonus and advance
+    // Wave cleared — award bonus, check for quiz, show next briefing, advance
     if (waveActive && enemies.length === 0 && !gameOver) {
         waveActive = false;
 
@@ -919,14 +1231,31 @@ function animate() {
         updateCurrencyDisplay();
         showWaveBonusPopup(waveNumber, bonus);
 
+        const justClearedWave = waveNumber;
+
         waveNumber++;
         waveNumberEl.textContent = waveNumber;
         startWaveBtn.disabled = false;
         startWaveBtn.textContent = 'Start Wave';
+
+        // Show quiz after Wave 5 clears
+        if (justClearedWave === 5 && !quizShown) {
+            setTimeout(() => {
+                showQuiz();
+            }, 2500);
+        } else {
+            // Show next wave briefing after bonus popup fades
+            // so player can read it and place towers before clicking Start Wave
+            setTimeout(() => {
+                showWaveBriefing();
+            }, 2500);
+        }
     }
 }
 
-// --- Init ---
+// ============================
+// INIT
+// ============================
 function init() {
     waypoints = Waypoints;
     gameInitialized = true;
@@ -936,6 +1265,9 @@ function init() {
         }));
     });
     animate();
+
+    // Show intro popup on first load
+    showIntroPopup();
 }
 
 image.onload = () => {
