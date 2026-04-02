@@ -394,7 +394,7 @@ This refactor significantly strengthens the project's alignment with the brief, 
 - Will be adding educational pop-ups or tooltips between waves to explicitly name the cybersecurity concepts being demonstrated as part of the refinement process.
 - Begin compiling findings for the final project report.
 
-#### Weeks 9-10 Milestone: Finalise Game Features and Polish Visuals and Interactions.
+#### Weeks 9-10-11 Milestone: Finalise Game Features and Polish Visuals and Interactions.
 
 ##### 16-03-26
 
@@ -428,3 +428,39 @@ This implementation directly fulfils two of the most critical requirements in th
 **Next Steps**
 Conduct final play testing to ensure wave pacing and difficulty feel balanced alongside the new tutorial interruptions.
 Begin writing the final documentation and report, detailing the design rationale behind using a Tower Defence metaphor to teach human-centric cybersecurity.
+
+##### 02-04-26
+
+**Implement Dynamic Quizzes, Victory State, and Game Rebalancing**
+
+Significantly overhauled the educational assessment and overall game flow. Instead of backloading the evaluation to a single post-game quiz, the assessment is now dynamically integrated throughout the session. Additionally, the game has transitioned from an endless mode to a structured 6-wave campaign with a definitive victory state to better evaluate the player's overall performance.
+
+**What Changed**
+
+- **Dynamic Wave Quizzes:** Removed the single static post-Wave 5 quiz. Quizzes are now dynamically generated and appear immediately after specific threat briefings (Waves 1, 2, 4, and 6) to test immediate retention of the material.
+- **Victory Screen & Grading:** The game now officially ends after Wave 6. Added a final Victory overlay that tallies the player's cumulative quiz score (e.g., 7/8) and provides custom feedback based on their cybersecurity awareness percentage.
+- **Expanded Educational Content:** 
+  - Split the initial onboarding into two sequential pop-ups to prevent text fatigue.
+  - Added a Wave 3 briefing to teach players the mechanics of Upgrading and Selling towers.
+  - Added a Wave 6 briefing introducing the core security concept of "Defence in Depth" before the final wave.
+- **Visual Clarity & Balancing:** Changed the colour coding of the Brute Force enemy and MFA Gate tower from orange to purple for further changes (sprites). Slightly increased Phishing enemy health and introduced a compounding 10% enemy HP scaling modifier starting at Wave 4.
+
+**Changes Made**
+
+- Deleted the static HTML quiz block and replaced it with a JavaScript-driven dynamic injection system (`WAVE_QUIZZES` object and `showWaveQuiz()` function).
+- Removed the endless mode scaling fallback and hardcoded the game to cap at 6 waves.
+- Built the DOM elements and logic for `#victoryOverlay` and `triggerVictory()`, ensuring it freezes the game state and prevents further tower placements upon completion.
+- Updated the `shownPopups` Set logic to handle back-to-back chaining of Briefings directly into Quizzes before returning control to the player.
+- Created a persistent `totalQuizScore` variable that tracks correct answers across the entire session and cleanly resets via the `restartGame()` function.
+
+**Link to Project Objectives**
+
+This update significantly strengthens the project's educational effectiveness:
+
+ - **Continuous Assessment:** By moving the quiz questions to immediately follow the relevant briefings, the game now acts as a continuous learning loop ("Read -> Test -> Play") rather than a delayed test. This yields a much more accurate evaluation of the player's immediate knowledge retention.
+
+ - **Measurable Outcomes:** Cap-stoning the game with a 6-wave limit and a Graded Victory Screen gives the player a definitive sense of accomplishment. It directly fulfils the requirement to provide clear, quantifiable metrics on how well the game imparted its cybersecurity lessons to the user.
+
+**Next Steps**
+
+Replace the current basic geometric canvas shapes (squares and circles) with actual 2D sprites for towers, enemies, and projectiles to significantly improve the visual fidelity, polish, and overall game feel. Ensure the new sprites maintain the distinct colour coding established for the different threat/defence types.
