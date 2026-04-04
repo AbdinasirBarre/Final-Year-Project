@@ -464,3 +464,32 @@ This update significantly strengthens the project's educational effectiveness:
 **Next Steps**
 
 Replace the current basic geometric canvas shapes (squares and circles) with actual 2D sprites for towers, enemies, and projectiles to significantly improve the visual fidelity, polish, and overall game feel. Ensure the new sprites maintain the distinct colour coding established for the different threat/defence types.
+
+##### 04-04-26
+
+**Implement 2D Sprites for Towers, Enemies, and Projectiles**
+
+Successfully completed a major visual overhaul of the game. The prototype’s basic geometric canvas shapes (squares and circles) have been entirely replaced with custom 2D image sprites (transparent PNGs). This transition significantly elevates the visual polish, making the game feel much more immersive and professional while maintaining the established colour-coded learning mechanics.
+
+**What Changed**
+- **Visual Overhaul:** Enemies, towers, and projectiles now use dedicated 2D sprite art instead of plain coloured blocks. 
+- **Dynamic Tower Scaling:** Towers now visually reflect their power. Implemented custom sizing logic so specific upgrades appear larger on the map (e.g., Level 3 Spam Filter scales to 200px, Level 2 Encryption scales to 165px).
+- **Projectile Physics:** Projectiles now rotate to face their target mid-flight and utilize a screen blend mode to strip dark backgrounds and look like glowing energy blasts.
+- **UI Layering:** Ensured that all dynamic UI elements—such as enemy health bars, identification labels, tower level stars, and attack range rings—render cleanly on top of the new sprite graphics.
+
+**Changes Made**
+- Implemented an image pre-loading system in `main.js` (`enemySprites`, `towerSprites`, `projectileSprites`) to ensure all assets are fully loaded into memory before the `animate()` loop begins, preventing visual pop-in.
+- Updated the `draw()` methods inside the `Tower`, `Enemy`, and `Projectile` classes, replacing `c.fillRect()` and `c.arc()` with `c.drawImage()`.
+- Replaced the single `const` size variable in the Tower drawing method with a dynamic `let` statement and `if/else if` blocks to handle the custom scaling sizes for upgraded towers.
+- Added canvas translation (`c.translate()`) and rotation (`c.rotate()`) logic to the projectiles using `Math.atan2()` so they accurately point toward moving enemies.
+
+**Link to Project Objectives**
+
+This implementation directly supports the project's goal of creating an engaging and accessible educational tool:
+
+ - **Engagement and Retention:** Gamification relies heavily on game feel. Replacing prototype shapes with high-quality 2D sprites makes the tool feel like a "real" game rather than a dry academic test, keeping non-expert players engaged for longer.
+ - **Visual Reinforcement of Concepts:** The new sprites strictly adhere to the established colour coding (Red for Spyware/Encryption, Yellow for Phishing/Spam Filter, Purple for Brute Force/MFA Gate). This visual consistency helps players intuitively memorize which defence counters which threat, directly aiding the educational learning loop.
+
+**Next Steps**
+- Conduct a final round of QA play testing to ensure hit boxes, sprite scaling, and dynamic quizzes trigger flawlessly across all 6 waves.
+- Begin drafting the final project report, detailing the design rationale, the evaluation metrics (quiz scores), and how the Tower Defence genre was successfully adapted to teach human-centric cybersecurity.
