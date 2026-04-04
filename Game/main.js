@@ -40,6 +40,42 @@ const victoryRestartBtn = document.getElementById('victoryRestartBtn');
 const image = new Image();
 image.src = "./img/CyberMap.png";
 
+// --- Enemy Sprite Loading ---
+const enemySprites = {
+    spyware: new Image(),
+    phishing: new Image(),
+    bruteforce: new Image()
+};
+enemySprites.spyware.src = "./img/enemy_spyware.png";
+enemySprites.phishing.src = "./img/enemy_phishing.png";
+enemySprites.bruteforce.src = "./img/enemy_bruteforce.png";
+
+// --- Tower Sprites (type → [lv1, lv2, lv3]) ---
+const towerSprites = {
+    encryption: [new Image(), new Image(), new Image()],
+    spamfilter:  [new Image(), new Image(), new Image()],
+    mfagate:     [new Image(), new Image(), new Image()]
+};
+towerSprites.encryption[0].src = './img/tower_encryption_1.png';
+towerSprites.encryption[1].src = './img/tower_encryption_2.png';
+towerSprites.encryption[2].src = './img/tower_encryption_3.png';
+towerSprites.spamfilter[0].src  = './img/tower_spamfilter_1.png';
+towerSprites.spamfilter[1].src  = './img/tower_spamfilter_2.png';
+towerSprites.spamfilter[2].src  = './img/tower_spamfilter_3.png';
+towerSprites.mfagate[0].src     = './img/tower_mfagate_1.png';
+towerSprites.mfagate[1].src     = './img/tower_mfagate_2.png';
+towerSprites.mfagate[2].src     = './img/tower_mfagate_3.png';
+
+// --- Projectile Sprites ---
+const projectileSprites = {
+    encryption: new Image(),
+    spamfilter:  new Image(),
+    mfagate:     new Image()
+};
+projectileSprites.encryption.src = './img/projectile_encryption.png';
+projectileSprites.spamfilter.src  = './img/projectile_spamfilter.png';
+projectileSprites.mfagate.src     = './img/projectile_mfagate.png';
+
 // --- State Management ---
 let waypoints = [];
 let enemies = [];
@@ -719,9 +755,9 @@ const TOWER_TYPES = {
 const PLACEMENT_POSITIONS = [
     { x: 190, y: 610 },
     { x: 450, y: 225 },
-    { x: 670, y: 610 },
+    { x: 670, y: 590 },
     { x: 1008, y: 190 },
-    { x: 1200, y: 600 }
+    { x: 1200, y: 590 }
 ];
 
 // ============================
@@ -733,15 +769,18 @@ const PLACEMENT_POSITIONS = [
 const ENEMY_TYPES = {
     spyware: {
         name: 'Spyware', label: 'S', color: '#CC0000',
-        health: 100, velocity: 1.8, reward: 6, spacing: 150
+        health: 100, velocity: 1.8, reward: 6, spacing: 150,
+        sprite: enemySprites.spyware
     },
     phishing: {
         name: 'Phishing', label: 'P', color: '#E6C800',
-        health: 70, velocity: 2.5, reward: 4, spacing: 120
+        health: 70, velocity: 2.5, reward: 4, spacing: 120,
+        sprite: enemySprites.phishing
     },
     bruteforce: {
         name: 'Brute Force', label: 'B', color: '#5A0099',
-        health: 400, velocity: 1.2, reward: 18, spacing: 200
+        health: 400, velocity: 1.2, reward: 18, spacing: 200,
+        sprite: enemySprites.bruteforce
     }
 };
 
@@ -1060,32 +1099,48 @@ startWaveBtn.addEventListener('click', () => {
 // PROJECTILE CLASS
 // ============================
 class Projectile {
-    constructor({ position = { x: 0, y: 0 }, target, speed, damage, color, radius }) {
+    constructor({ position = { x: 0, y: 0 }, target, speed, damage, color, radius, towerType }) {
         this.position = { ...position };
         this.velocity = speed;
         this.target = target;
         this.radius = radius;
         this.damage = damage;
         this.color = color;
+        this.angle = 0;
+        this.sprite = projectileSprites[towerType] || null;
     }
 
     draw() {
-        c.beginPath();
-        c.arc(this.position.x, this.position.y, this.radius, 0, Math.PI * 2);
-        c.fillStyle = this.color;
-        c.shadowColor = this.color;
-        c.shadowBlur = 10;
-        c.fill();
-        c.shadowBlur = 0;
+        if (this.sprite && this.sprite.complete && this.sprite.naturalWidth > 0) {
+            const w = 80;
+            const h = 30;
+            c.save();
+            c.translate(this.position.x, this.position.y);
+            c.rotate(this.angle);
+            // screen blend strips the black background from the PNG
+            c.globalCompositeOperation = 'screen';
+            c.drawImage(this.sprite, -w / 2, -h / 2, w, h);
+            c.restore();
+        } else {
+            // Fallback circle
+            c.beginPath();
+            c.arc(this.position.x, this.position.y, this.radius, 0, Math.PI * 2);
+            c.fillStyle = this.color;
+            c.shadowColor = this.color;
+            c.shadowBlur = 10;
+            c.fill();
+            c.shadowBlur = 0;
+        }
     }
 
     update() {
-        this.draw();
         const yDistance = this.target.center.y - this.position.y;
         const xDistance = this.target.center.x - this.position.x;
-        const angle = Math.atan2(yDistance, xDistance);
-        this.position.x += Math.cos(angle) * this.velocity;
-        this.position.y += Math.sin(angle) * this.velocity;
+        this.angle = Math.atan2(yDistance, xDistance);
+        this.position.x += Math.cos(this.angle) * this.velocity;
+        this.position.y += Math.sin(this.angle) * this.velocity;
+        this.draw();
+        
         const distance = Math.sqrt(
             (this.position.x - this.target.center.x) ** 2 +
             (this.position.y - this.target.center.y) ** 2
@@ -1117,6 +1172,7 @@ class Tower {
         // Level system
         this.level = 1;
         this.totalInvested = config.cost;
+        this.sprite = towerSprites[towerType][0];
         
         // Stats from level 1
         const lvl = config.levels[0];
@@ -1135,59 +1191,56 @@ class Tower {
         if (this.level >= 3) return;
         const nextLevel = this.config.levels[this.level];
         if (currency < nextLevel.upgradeCost) return;
+        
         currency -= nextLevel.upgradeCost;
         this.totalInvested += nextLevel.upgradeCost;
         updateCurrencyDisplay();
+        
         this.level++;
         this.projectileDamage = nextLevel.damage;
         this.range = nextLevel.range;
         this.fireRate = nextLevel.fireRate;
+        this.sprite = towerSprites[this.towerType][this.level - 1];
     }
 
     draw() {
-        // Tower body
-        c.fillStyle = this.target ? this.config.borderColor : this.config.color;
-        c.fillRect(this.center.x, this.center.y, this.width, this.height);
-        
-        // Border — thicker for higher levels
-        c.strokeStyle = this.config.borderColor;
-        c.lineWidth = 1 + this.level;
-        c.strokeRect(this.center.x, this.center.y, this.width, this.height);
+        let spriteSize = 150; // Default size for all towers
 
-        // Label
-        c.save();
-        c.fillStyle = '#FFFFFF';
-        c.font = 'bold 24px "Chakra Petch", monospace';
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        c.fillText(this.config.label, this.position.x, this.position.y - 6);
-        c.restore();
+        if (this.towerType === 'spamfilter' && this.level === 3) {
+            spriteSize = 200;
+        } else if (this.towerType === 'encryption' && this.level === 2) {
+            spriteSize = 170;
+        }
+        const spriteX = this.position.x - spriteSize / 2;
+        const spriteY = this.position.y - spriteSize / 2;
 
-        // Level stars
-        c.save();
-        c.font = 'bold 18px "Chakra Petch", monospace';
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        const stars = '★'.repeat(this.level) + '☆'.repeat(3 - this.level);
-        c.strokeStyle = '#000000';
-        c.lineWidth = 2;
-        c.strokeText(stars, this.position.x, this.position.y + 22);
-        c.fillStyle = '#FFD700';
-        c.fillText(stars, this.position.x, this.position.y + 22);
-        c.restore();
+        if (this.sprite && this.sprite.complete && this.sprite.naturalWidth > 0) {
+            c.drawImage(this.sprite, spriteX, spriteY, spriteSize, spriteSize);
+        } else {
+            // Fallback while sprites load
+            c.fillStyle = this.config.color;
+            c.fillRect(this.center.x, this.center.y, this.width, this.height);
+            c.save();
+            c.fillStyle = '#FFFFFF';
+            c.font = 'bold 24px "Chakra Petch", monospace';
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.fillText(this.config.label, this.position.x, this.position.y);
+            c.restore();
+        }
 
-        // Highlight if selected
+        // Selection outline when tower is active
         if (activeTower === this) {
             c.save();
             c.strokeStyle = '#FFFFFF';
             c.lineWidth = 2;
             c.setLineDash([4, 4]);
-            c.strokeRect(this.center.x - 3, this.center.y - 3, this.width + 6, this.height + 6);
+            c.strokeRect(spriteX - 3, spriteY - 3, spriteSize + 6, spriteSize + 6);
             c.setLineDash([]);
             c.restore();
         }
 
-        // Range circle
+        // Range ring
         c.beginPath();
         c.arc(this.position.x, this.position.y, this.range, 0, Math.PI * 2);
         if (activeTower === this) {
@@ -1241,7 +1294,8 @@ class Tower {
                 speed: this.config.projectileSpeed,
                 damage: this.projectileDamage,
                 color: this.config.projectileColor,
-                radius: this.config.projectileRadius
+                radius: this.config.projectileRadius,
+                towerType: this.towerType // Passes tower type for sprite mapping
             }));
             this.fireCooldown = this.fireRate;
         }
@@ -1269,6 +1323,7 @@ class Enemy {
         this.reward = config.reward;
         this.label = config.label;
         this.name = config.name;
+        this.sprite = config.sprite;
         this.center = {
             x: this.position.x + this.width / 2,
             y: this.position.y + this.height / 2
@@ -1277,17 +1332,38 @@ class Enemy {
     }
 
     draw() {
-        c.fillStyle = this.color;
-        c.fillRect(this.position.x, this.position.y, this.width, this.height);
-        c.strokeStyle = 'rgba(0, 0, 0, 0.4)';
-        c.lineWidth = 2;
-        c.strokeRect(this.position.x, this.position.y, this.width, this.height);
+        // Draw sprite if loaded, otherwise fall back to coloured square
+        if (this.sprite && this.sprite.complete && this.sprite.naturalWidth > 0) {
+            // Draw sprite slightly larger than hitbox for visual impact
+            const spriteSize = this.width + 20;
+            const offsetX = (spriteSize - this.width) / 2;
+            const offsetY = (spriteSize - this.height) / 2;
+            c.drawImage(
+                this.sprite,
+                this.position.x - offsetX,
+                this.position.y - offsetY,
+                spriteSize,
+                spriteSize
+            );
+        } else {
+            // Fallback coloured square
+            c.fillStyle = this.color;
+            c.fillRect(this.position.x, this.position.y, this.width, this.height);
+            c.strokeStyle = 'rgba(0, 0, 0, 0.4)';
+            c.lineWidth = 2;
+            c.strokeRect(this.position.x, this.position.y, this.width, this.height);
+        }
 
+        // Label letter on top of sprite
         c.save();
         c.fillStyle = 'rgba(255, 255, 255, 0.9)';
         c.font = 'bold 22px "Chakra Petch", monospace';
         c.textAlign = 'center';
         c.textBaseline = 'middle';
+        // Add dark stroke so the white text pops over light-coloured sprites
+        c.strokeStyle = 'rgba(0, 0, 0, 0.6)';
+        c.lineWidth = 3;
+        c.strokeText(this.label, this.center.x, this.center.y);
         c.fillText(this.label, this.center.x, this.center.y);
         c.restore();
 
