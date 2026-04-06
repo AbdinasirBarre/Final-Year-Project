@@ -40,6 +40,12 @@ const victoryRestartBtn = document.getElementById('victoryRestartBtn');
 const image = new Image();
 image.src = "./img/CyberMap.png";
 
+// --- UI Sprites ---
+const uiSprites = {
+    placementTile: new Image()
+};
+uiSprites.placementTile.src = "./img/Towerplacement.png";
+
 // --- Enemy Sprite Loading ---
 const enemySprites = {
     spyware: new Image(),
@@ -351,7 +357,7 @@ function showIntroPopup() {
             title: 'Game Basics',
             body: '<strong style="color:#208cff;">Waves</strong> — Enemies spawn in groups. A briefing on new threats appears before each wave. Hit <strong>Start Wave</strong> (top-right) when ready.'
                 + '<br><br>'
-                + '<strong style="color:#208cff;">Towers</strong> — Click a <strong>dashed square</strong> on the map to place a tower. Each tower only targets one specific enemy type.'
+                + '<strong style="color:#208cff;">Towers</strong> — Click a <strong>placement tile (Blue X)</strong> on the map to place a tower. Each tower only targets one specific enemy type.'
                 + '<br><br>'
                 + '<strong style="color:#FF3333;">Health</strong> — Your server has <strong>5 hearts</strong>. Every enemy that reaches the end costs one. Lose them all: game over.'
                 + '<br><br>'
@@ -595,7 +601,7 @@ function showWaveQuiz(waveNum, callback) {
 
     gamePaused = true;
     const questions = quizData.questions;
-    const selections = {}; // questionIndex → selected option id
+    const selections = {};
 
     // Build question HTML
     const questionsHTML = questions.map((q, qi) => `
@@ -612,31 +618,81 @@ function showWaveQuiz(waveNum, callback) {
         </div>
     `).join('<hr class="quiz-divider">');
 
+    // Turn quizBox into a transparent flex row — the two cards sit inside it
+    quizBox.style.cssText = `
+        background: none;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        display: flex;
+        flex-direction: row;
+        gap: 20px;
+        align-items: stretch;
+        max-width: none;
+        width: auto;
+        transition: none;
+    `;
+
     quizBox.innerHTML = `
-        <div class="quiz-label">// Wave ${waveNum} — Knowledge Check</div>
-        <h3 class="quiz-title">Quick Assessment</h3>
-        <p class="quiz-subtitle">${quizData.subtitle}</p>
-        <div class="quiz-questions-wrapper" id="dynamicQuizQuestions">
-            ${questionsHTML}
-            <div class="quiz-footer">
-                <button class="quiz-submit-btn" id="dynamicQuizSubmit" disabled>Submit Answers</button>
+        <div id="quizCard" style="
+            background: rgba(10, 15, 25, 0.95);
+            border: 1px solid #208cff;
+            box-shadow: 0 0 20px rgba(32, 140, 255, 0.3), inset 0 0 15px rgba(32, 140, 255, 0.1);
+            border-radius: 8px;
+            padding: 40px;
+            width: 550px;
+            box-sizing: border-box;
+            transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+        ">
+            <div class="quiz-label">// Wave ${waveNum} — Knowledge Check</div>
+            <h3 class="quiz-title">Quick Assessment</h3>
+            <p class="quiz-subtitle">${quizData.subtitle}</p>
+            <div id="dynamicQuizQuestions">
+                ${questionsHTML}
+                <div class="quiz-footer">
+                    <button class="quiz-submit-btn" id="dynamicQuizSubmit" disabled>Submit Answers</button>
+                </div>
             </div>
         </div>
-        <div class="quiz-result" id="dynamicQuizResult">
+
+        <div id="resultCard" style="
+            background: rgba(10, 15, 25, 0.95);
+            border: 1px solid #208cff;
+            box-shadow: 0 0 20px rgba(32, 140, 255, 0.3), inset 0 0 15px rgba(32, 140, 255, 0.1);
+            border-radius: 8px;
+            padding: 32px 24px;
+            width: 260px;
+            height: fit-content;
+            align-self: center;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            text-align: center;
+            opacity: 0;
+            transform: translateX(30px);
+            transition: opacity 0.4s cubic-bezier(0.4,0,0.2,1), transform 0.4s cubic-bezier(0.4,0,0.2,1);
+            pointer-events: none;
+        ">
+            <div class="quiz-label" style="align-self:center; margin-bottom: 10px;">// Result</div>
             <div class="quiz-score" id="dynamicQuizScore"></div>
-            <p class="quiz-result-text" id="dynamicQuizResultText"></p>
-            <button class="popup-btn" id="dynamicQuizDismiss">Continue to Wave ${waveNum}</button>
+            <p class="quiz-result-text" id="dynamicQuizResultText" style="margin:0; font-size:14px; line-height:1.6; color:#ccc;"></p>
+            <button class="popup-btn" id="dynamicQuizDismiss" style="margin-top:16px; width:100%;">
+                Continue to Wave ${waveNum}
+            </button>
         </div>
     `;
 
     quizPopup.classList.remove('hidden');
 
-    const questionsWrapper = document.getElementById('dynamicQuizQuestions');
-    const submitBtn = document.getElementById('dynamicQuizSubmit');
-    const resultEl = document.getElementById('dynamicQuizResult');
-    const scoreEl = document.getElementById('dynamicQuizScore');
+    const quizCard    = document.getElementById('quizCard');
+    const resultCard  = document.getElementById('resultCard');
+    const submitBtn   = document.getElementById('dynamicQuizSubmit');
+    const scoreEl     = document.getElementById('dynamicQuizScore');
     const resultTextEl = document.getElementById('dynamicQuizResultText');
-    const dismissBtn = document.getElementById('dynamicQuizDismiss');
+    const dismissBtn  = document.getElementById('dynamicQuizDismiss');
 
     // Option selection
     quizBox.querySelectorAll('.quiz-option').forEach(opt => {
@@ -649,20 +705,18 @@ function showWaveQuiz(waveNum, callback) {
         });
     });
 
-    // Submit
+    // Submit — mark answers, slide result card in, quiz card shifts left naturally
     submitBtn.addEventListener('click', () => {
         let waveScore = 0;
 
         questions.forEach((q, qi) => {
             const selected = quizBox.querySelector(`.quiz-option[data-qi="${qi}"].selected`);
             if (!selected) return;
-
             if (selected.dataset.answer === q.correct) {
                 selected.classList.add('correct');
                 waveScore++;
             } else {
                 selected.classList.add('incorrect');
-                // Highlight the correct answer
                 quizBox.querySelectorAll(`.quiz-option[data-qi="${qi}"]`).forEach(opt => {
                     if (opt.dataset.answer === q.correct) opt.classList.add('correct');
                 });
@@ -671,27 +725,34 @@ function showWaveQuiz(waveNum, callback) {
 
         totalQuizScore += waveScore;
 
-        setTimeout(() => {
-            questionsWrapper.classList.add('hide');
+        // Lock options, hide submit
+        submitBtn.style.display = 'none';
+        quizBox.querySelectorAll('.quiz-option').forEach(o => o.style.pointerEvents = 'none');
 
-            scoreEl.textContent = `${waveScore} / ${questions.length}`;
-            if (waveScore === questions.length) {
-                scoreEl.classList.add('perfect');
-                resultTextEl.textContent = 'Perfect! You have a solid grasp of these concepts.';
-            } else if (waveScore === 1) {
-                scoreEl.classList.remove('perfect');
-                resultTextEl.textContent = 'Good effort — re-read the briefing to strengthen your knowledge before the next wave.';
-            } else {
-                scoreEl.classList.remove('perfect');
-                resultTextEl.textContent = 'No worries — watch how each defence interacts with its target threat as you play.';
-            }
+        // Populate result card
+        scoreEl.textContent = `${waveScore} / ${questions.length}`;
+        if (waveScore === questions.length) {
+            scoreEl.classList.add('perfect');
+            resultTextEl.textContent = 'Perfect! You have a solid grasp of these concepts.';
+        } else if (waveScore === 1) {
+            scoreEl.classList.remove('perfect');
+            resultTextEl.textContent = 'Good effort — re-read the briefing to strengthen your knowledge.';
+        } else {
+            scoreEl.classList.remove('perfect');
+            resultTextEl.textContent = 'No worries — watch how each defence interacts with its target threat as you play.';
+        }
 
-            resultEl.classList.add('show');
-        }, 800);
+        // Animate result card in — both cards now visible, overlay re-centres them
+        requestAnimationFrame(() => {
+            resultCard.style.opacity = '1';
+            resultCard.style.transform = 'translateX(0)';
+            resultCard.style.pointerEvents = 'auto';
+        });
     }, { once: true });
 
     // Dismiss
     dismissBtn.addEventListener('click', () => {
+        quizBox.style.cssText = '';   // restore default styles for next quiz
         quizPopup.classList.add('hidden');
         if (callback) callback();
     }, { once: true });
@@ -1017,24 +1078,39 @@ class PlacementSpot {
     draw() {
         if (this.occupied) return;
         c.save();
-        if (this.hovered) {
-            c.fillStyle = 'rgba(32, 140, 255, 0.2)';
-            c.strokeStyle = 'rgba(32, 140, 255, 0.7)';
-            c.lineWidth = 2;
-            c.fillRect(this.center.x, this.center.y, this.width, this.height);
-            c.strokeRect(this.center.x, this.center.y, this.width, this.height);
-            c.fillStyle = 'rgba(32, 140, 255, 0.8)';
-            c.font = 'bold 30px "Chakra Petch", monospace';
-            c.textAlign = 'center';
-            c.textBaseline = 'middle';
-            c.fillText('+', this.position.x, this.position.y);
+        
+        const isSpriteReady = uiSprites.placementTile.complete && uiSprites.placementTile.naturalWidth > 0;
+
+        if (isSpriteReady) {
+            const customSize = 150; 
+            const drawX = this.position.x - (customSize / 2);
+            const drawY = this.position.y - (customSize / 2);
+
+            // If hovered, apply a bright blue glow and full opacity
+            if (this.hovered) {
+                c.shadowColor = '#ffffff';
+                c.shadowBlur = 20;   // Controls how wide the glow spreads
+                c.globalAlpha = 1.0;
+            } else {
+                c.shadowBlur = 0;
+                c.globalAlpha = 0.9; // Slightly faded when not hovered
+            }
+
+            c.drawImage(uiSprites.placementTile, drawX, drawY, customSize, customSize);
+            
+            // Reset shadow so it doesn't accidentally make other game elements glow
+            c.shadowBlur = 0;
+            c.globalAlpha = 1.0;
+            
         } else {
+            // Fallback dashed box if image isn't loaded
             c.setLineDash([6, 4]);
-            c.strokeStyle = 'rgba(255, 255, 255, 0.7)';
-            c.lineWidth = 2;
+            c.strokeStyle = this.hovered ? '#208cff' : 'rgba(255, 255, 255, 0.7)';
+            c.lineWidth = this.hovered ? 4 : 2;
             c.strokeRect(this.center.x, this.center.y, this.width, this.height);
             c.setLineDash([]);
         }
+        
         c.restore();
     }
 
