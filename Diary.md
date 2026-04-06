@@ -57,7 +57,7 @@ Projectile;
 - Confirm which cybersecurity principles will be embedded in gameplay (e.g., reacting to attacks, recognising threats, defensive decision-making).
 
 **Note on timing:**
-This work was completed later than originally scheduled in my Term 2 plan. The delay was due to time management difficulties identified in my Term 1 retrospective. I am now working to close this gap and bring the project back on track.
+This work was completed later than originally scheduled in my Term 2 plan. I am now working to close this gap and bring the project back on track.
 
 **Completed:**
 - Finalised the game's core cybersecurity metaphor:
@@ -493,3 +493,31 @@ This implementation directly supports the project's goal of creating an engaging
 **Next Steps**
 - Conduct a final round of QA play testing to ensure hit boxes, sprite scaling, and dynamic quizzes trigger flawlessly across all 6 waves.
 - Begin drafting the final project report, detailing the design rationale, the evaluation metrics (quiz scores), and how the Tower Defence genre was successfully adapted to teach human-centric cybersecurity.
+
+##### 06-04-26
+
+**Final Visual Polish: UI Sprites, Dynamic Glows, and Quiz Redesign**
+
+Completed the final phase of visual refinement to ensure the game feels cohesive, professional, and fully gamified. The focus was on overhauling the user interface to match the cyberpunk aesthetic established by the new gameplay sprites, ensuring a seamless experience between the landing page and the game canvas.
+
+**What Changed**
+- **Placement Tile Sprites:** Completely removed the primitive dashed squares used for tower placement. Replaced them with a custom 2D UI sprite (`placement_tile.png`).
+- **Dynamic Hover Glow:** Replaced the clunky, solid blue highlight box that appeared when hovering over a placement spot. The game now uses the Canvas API's `shadowBlur` and `shadowColor` properties to apply a dynamic, glowing blue aura that perfectly traces the outline of the transparent PNG sprite.
+- **Quiz UI Overhaul:** Redesigned the Post-Wave Quiz from a static pop-up into a dynamic, animated side-by-side flex layout. The quiz now features a dark transparent background, `#208cff` blue borders, and layered inner/outer box shadows to match the overarching cyber theme. When submitted, the quiz elegantly slides the results panel in next to the locked questions.
+- **Consistency Updates:** Updated the CSS on the main landing page so the Brute Force and MFA Gate educational cards use the exact purple hex codes (`#A64DFF` and `#5A0099`) as their in-game sprites. Updated the in-game tutorial text to instruct players to click "placement tiles" instead of "dashed squares".
+
+**Changes Made**
+- Added a `uiSprites` object to `main.js` to pre-load the new placement tile asset.
+- Rewrote the `PlacementSpot.draw()` method to utilise `c.drawImage()` and canvas shadow rendering instead of `c.strokeRect()`.
+- Replaced the inline HTML injection in `showWaveQuiz()` to utilize a CSS Flexbox structure, adding smooth `transition` properties for the result card animation.
+- Updated `index.html` (landing page) CSS classes (`.card.bruteforce` and `.card.mfagate`) to sync the colour palette across the entire application.
+
+**Link to Project Objectives**
+
+This final polish directly addresses the project's requirement for **usability and engagement**:
+
+ - **Professional Gamification:** The transition from primitive UI elements to fully themed, glowing sprites and animated modals bridges the gap between an "academic prototype" and a "real game." A highly polished UI reduces friction, keeps players immersed, and makes the learning process feel rewarding.
+ - **Visual Consistency:** Ensuring that the colour-coding (Red, Yellow, Purple) is perfectly synced between the landing page's educational cards, the in-game tutorial pop-ups, and the actual game sprites reinforces the core learning loop. The player is consistently trained to associate specific threat colours with their correct countermeasures without cognitive dissonance.
+
+**Next Steps**
+- Transition fully to writing the final project report.
