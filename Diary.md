@@ -330,7 +330,7 @@ Conducted active playtesting sessions through self-testing and peer feedback to 
 
 | Observation | Action Taken |
 |-------------|--------------|
-| Players survived Wave 3+ with only Firewalls | Increased DDoS speed and Ransomware health to force specialised tower use |
+| Players won easily without needing to add multiple towers | Increased enemy speed and health to ensure players are forced to build multiple towers to survive |
 | Currency felt too generous mid-game | Reduced per-enemy rewards to force tighter budget decisions |
 | Infinite scaling spiked too hard after Wave 4 | Smoothed scaling formula for gradual difficulty increase |
 | Players eventually overwhelmed in endless mode | Working as intended, reinforces learning objective |
@@ -521,3 +521,34 @@ This final polish directly addresses the project's requirement for **usability a
 
 **Next Steps**
 - Transition fully to writing the final project report.
+
+##### 07-04-26
+
+**Content Reframing: Personal Computer Narrative and README Overhaul**
+
+Addressed a core contextual misalignment identified during review: the game's written content consistently framed the player as defending a corporate server on a network, which conflicts with the project's human-centric learning objectives. The target audience is everyday users, not IT professionals. All player-facing text has been updated to reflect a personal device context, making the educational content more relatable and immediately applicable.
+
+**What Changed**
+- **Narrative Reframing:** Updated all player-facing language across `main.js`, `game.html`, and `index.html` to replace server/network framing with personal computer/personal data framing. This affects the intro popup, wave briefings, the landing page mission briefing, how-to-play steps, and the victory/game-over overlays.
+- **Quiz Distractor Fixes:** Five quiz answer distractors were inadvertently teaching network-level concepts (e.g. "network bandwidth", "network connections") as wrong answers — which still exposes players to terminology outside the scope of the game. All five have been replaced with device-level alternatives that are meaningfully wrong without introducing unintended concepts.
+- **Wave 3 Hint:** Added a contextual tip to the Wave 3 tower management briefing advising players to prioritise upgrading their Spam Filter ahead of the incoming Phishing swarm. Addresses observed player confusion at this point in the campaign.
+- **README Rewrite:** Replaced the original README with a shorter, more professionally written document. Restructured content into clear sections using tables for the educational design and technology stack. Removed informal tone and redundant commentary while retaining necessary academic framing for FYP submission context.
+
+**Changes Made**
+- Edited intro popup body text in `main.js`: server → personal computer, fixed path → personal data, 5 hearts → 5 security layers.
+- Edited Wave 3 briefing in `main.js`: added Spam Filter upgrade hint, updated closing line to reference personal devices.
+- Edited Wave 6 briefing in `main.js`: "Defend the server" → "Defend your computer".
+- Replaced five quiz distractors in `main.js` across Wave 1, 2, and 4 question sets.
+- Updated mission briefing, how-to-play step 4, and footer CTA in `index.html`.
+- Updated victory overlay ("Computer Secured!") and game-over overlay ("Computer Compromised") in `game.html`.
+- Rewrote `README.md`: condensed to essential sections, introduced educational design table, removed emoji headers and bullet-heavy formatting.
+
+**Link to Project Objectives**
+
+This change directly addresses the project's requirement for **audience-appropriate design and educational validity**:
+
+- **Contextual Relevance:** Learning research consistently shows that material is retained more effectively when learners can relate it to their own lived experience. Framing threats as targeting "your personal data" rather than "a server" places the player in a context they recognise, increasing both engagement and the perceived applicability of the concepts taught.
+- **Assessment Integrity:** Quiz distractors that introduce out-of-scope terminology undermine the validity of the knowledge assessment. The corrected distractors ensure the quiz tests only what the game has explicitly taught, maintaining alignment between the learning objectives and the evaluation instrument.
+
+**Next Steps**
+- Continue writing the final project report.

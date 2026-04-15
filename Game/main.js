@@ -345,11 +345,11 @@ function showIntroPopup() {
         {
             label: '// Welcome, Player',
             title: 'Cyber Defence',
-            body: 'Welcome to <strong style="color:#208cff">Cyber Defence</strong> — a tower defence game where you protect a network from cyber attacks.'
+            body: 'Welcome to <strong style="color:#208cff">Cyber Defence</strong> — a tower defence game where you protect your personal computer from cyber attacks.'
                 + '<br><br>'
-                + 'Threats travel along a <strong style="color:#208cff">Fixed Path</strong> toward your server. Place <strong style="color:#208cff">Defensive Towers</strong> along the path to intercept them.'
+                + 'Threats travel along a <strong style="color:#208cff">Fixed Path</strong> toward your personal data. Place <strong style="color:#208cff">Defensive Towers</strong> along the path to intercept them.'
                 + '<br><br>'
-                + 'If a threat reaches the end without being destroyed, your server takes damage. <br> <strong>STOP THEM ALL TO SURVIVE<strong>.',
+                + 'If a threat reaches the end without being destroyed, your computer takes damage. <br> <strong>STOP THEM ALL TO SURVIVE<strong>.',
             btnText: 'Next'
         },
         {
@@ -359,7 +359,7 @@ function showIntroPopup() {
                 + '<br><br>'
                 + '<strong style="color:#208cff;">Towers</strong> — Click a <strong>placement tile (Blue X)</strong> on the map to place a tower. Each tower only targets one specific enemy type.'
                 + '<br><br>'
-                + '<strong style="color:#FF3333;">Health</strong> — Your server has <strong>5 hearts</strong>. Every enemy that reaches the end costs one. Lose them all: game over.'
+                + '<strong style="color:#FF3333;">Health</strong> — Your computer has <strong>5 security layers</strong>. Every enemy that reaches the end costs one. Lose them all: game over.'
                 + '<br><br>'
                 + '<strong style="color:#FFD700;">Energy ⚡</strong> — Killing enemies earns energy. Spend it to buy and upgrade towers. You start with <strong>100⚡</strong>.',
             btnText: 'Got It'
@@ -415,7 +415,9 @@ const WAVE_BRIEFINGS = {
                 + '<br><br>'
                 + '<strong style="color:#ff5555;">Sell</strong> — Need to change strategy? Click a tower and hit <strong>Sell</strong> to remove it and recover <strong>half</strong> of all energy invested.'
                 + '<br><br>'
-                + 'Adapt your defences to match the incoming threats — just like real security teams do.',
+                + '<strong style="color:#E6C800;">💡 Tip:</strong> Wave 3 brings a larger Phishing swarm — consider upgrading your <strong style="color:#E6C800;">Spam Filter</strong> first to keep up with the volume.'
+                + '<br><br>'
+                + 'Adapt your defences to match the incoming threats — just like protecting your own devices requires layered security.',
             btnText: 'Understood'
         }
     ],
@@ -441,7 +443,7 @@ const WAVE_BRIEFINGS = {
                 + '<br><br>'
                 + 'This is the core principle of <strong style="color:#208cff;">Defence in Depth</strong>: no single tool stops everything. You need <strong>layered defences</strong> working together, just as real security teams deploy multiple controls to protect systems.'
                 + '<br><br>'
-                + 'Hold the line. Defend the server.',
+                + 'Hold the line. Defend your computer.',
             btnText: 'Defend!'
         }
     ]
@@ -496,7 +498,7 @@ const WAVE_QUIZZES = {
             {
                 text: 'How does Encryption protect data from Spyware?',
                 options: [
-                    { id: 'a', text: 'It blocks all incoming network connections' },
+                    { id: 'a', text: 'It blocks all suspicious files from opening' },
                     { id: 'b', text: 'It permanently deletes intercepted files' },
                     { id: 'c', text: 'It scrambles data into unreadable ciphertext' },
                     { id: 'd', text: 'It reduces enemy movement speed' }
@@ -514,7 +516,7 @@ const WAVE_QUIZZES = {
                     { id: 'a', text: 'By guessing passwords automatically' },
                     { id: 'b', text: 'By hiding malware deep in system files' },
                     { id: 'c', text: 'By sending deceptive emails and fake links to trick users' },
-                    { id: 'd', text: 'By crashing network connections' }
+                    { id: 'd', text: 'By overwhelming your browser with pop-ups' }
                 ],
                 correct: 'c'
             },
@@ -523,7 +525,7 @@ const WAVE_QUIZZES = {
                 options: [
                     { id: 'a', text: 'Password strength and complexity' },
                     { id: 'b', text: 'Suspicious message patterns and malicious links' },
-                    { id: 'c', text: 'Network bandwidth and connection speed' },
+                    { id: 'c', text: 'Device processing speed and memory usage' },
                     { id: 'd', text: 'File encryption key length' }
                 ],
                 correct: 'b'
@@ -536,7 +538,7 @@ const WAVE_QUIZZES = {
             {
                 text: 'What makes a Brute Force attack hard to stop with a password alone?',
                 options: [
-                    { id: 'a', text: 'It moves extremely fast across the network' },
+                    { id: 'a', text: 'It moves extremely fast and targets multiple accounts' },
                     { id: 'b', text: 'It systematically tries every possible password combination' },
                     { id: 'c', text: 'It disguises itself as normal traffic' },
                     { id: 'd', text: 'It corrupts files on contact' }
@@ -549,7 +551,7 @@ const WAVE_QUIZZES = {
                     { id: 'a', text: 'It encrypts the password database' },
                     { id: 'b', text: 'It filters suspicious email patterns' },
                     { id: 'c', text: 'It adds a verification step that password guessing cannot bypass' },
-                    { id: 'd', text: 'It slows down all network traffic' }
+                    { id: 'd', text: 'It locks all your files until a ransom is paid' }
                 ],
                 correct: 'c'
             }
@@ -791,7 +793,7 @@ const TOWER_TYPES = {
         levels: [
             { damage: 8, range: 180, fireRate: 18, upgradeCost: 0 },
             { damage: 12, range: 200, fireRate: 15, upgradeCost: 45 },
-            { damage: 15, range: 220, fireRate: 12, upgradeCost: 75 }
+            { damage: 17, range: 220, fireRate: 12, upgradeCost: 75 }
         ]
     },
     mfagate: {
@@ -805,9 +807,9 @@ const TOWER_TYPES = {
         projectileColor: '#8B00FF',
         projectileRadius: 7,
         levels: [
-            { damage: 55, range: 145, fireRate: 65, upgradeCost: 0 },
-            { damage: 80, range: 165, fireRate: 54, upgradeCost: 55 },
-            { damage: 115, range: 185, fireRate: 42, upgradeCost: 90 }
+            { damage: 60, range: 145, fireRate: 65, upgradeCost: 0 },
+            { damage: 90, range: 165, fireRate: 50, upgradeCost: 55 },
+            { damage: 120, range: 185, fireRate: 42, upgradeCost: 90 }
         ]
     }
 };
@@ -840,7 +842,7 @@ const ENEMY_TYPES = {
     },
     bruteforce: {
         name: 'Brute Force', label: 'B', color: '#5A0099',
-        health: 400, velocity: 1.2, reward: 18, spacing: 200,
+        health: 300, velocity: 1.2, reward: 18, spacing: 200,
         sprite: enemySprites.bruteforce
     }
 };

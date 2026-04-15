@@ -1,42 +1,61 @@
 # Cyber Defence: Learn Cybersecurity Through Play
 
-> **Note for Supervisors & Markers:** 
+> **Note for Supervisors & Markers:**
 > *The default repository topics and the project members list have been preserved as originally defined to ensure proper tracking of this Final Year Project.*
 
 ---
 
-## 📌 Project Overview
-**Cyber Defence** is a browser-based serious game developed for my Final Year Project. It utilises the **Tower Defence** genre to actively teach human-centric cybersecurity skills through interactive gameplay, moving beyond traditional, passive learning methods.
+## Overview
 
-Rather than reading theoretical documentation, players are thrust into a simulated network environment. They must diagnose incoming cyber threats, manage a limited security budget (Energy `⚡`), and physically deploy the correct defensive countermeasures to protect their server.
+**Cyber Defence** is a browser-based serious game developed as a Final Year Project. It applies the tower defence genre as a vehicle for teaching human-centric cybersecurity concepts, moving beyond passive, text-based instruction toward active, experience-driven learning.
 
-## ✨ Key Features
-* **Active Learning Loop:** Players receive "Threat Intelligence" briefings before encountering new enemies, teaching them the theory. They must then apply this theory immediately on the game board.
-* **Dynamic Assessment System:** Instead of a single post-game test, the game injects dynamic, animated UI quizzes immediately after key wave briefings to test knowledge retention in real-time.
-* **Progressive Difficulty:** A structured 6-wave campaign where enemies dynamically scale in health and quantity, culminating in a "Final Stand" that forces players to utilise multiple layered defences.
-* **Custom 2D Visuals:** A fully cohesive cyber-themed aesthetic featuring custom transparent PNG sprites, dynamic canvas glow rendering (`shadowBlur`), and animated UI modals.
-* **Zero Dependencies:** Built entirely from scratch without the use of external game engines (like Unity or Godot), demonstrating a deep understanding of standard web technologies and game loop mathematics.
-
-## Educational Concepts Covered
-The game is specifically mapped to teach and assess three core cybersecurity concepts, plus one overarching principle:
-
-1. **Data Theft:** Defending against **Spyware** (moderate speed/health) using **Encryption Towers** to scramble stolen data.
-2. **Social Engineering:** Defending against massive **Phishing** swarms (fast speed/low health) using rapid-fire **Spam Filter Towers**.
-3. **Password Cracking:** Defending against **Brute Force** attacks (slow speed/massive health) using **MFA Gate Towers** to block automated guessing.
-4. **Defence in Depth:** Wave 6 forces the player to understand that no single tool stops everything, requiring a layered approach of all three tower types to survive.
-
-## Technology Stack
-* **HTML5 Canvas API:** Used for all core game rendering (drawing sprites, rendering projectiles, calculating hitboxes and range rings).
-* **Vanilla JavaScript (ES6+):** Object-Oriented Programming (Classes for Enemies, Towers, Projectiles, and Placement Spots), custom collision detection (`Math.atan2`, Pythagorean theorem), and game state management.
-* **CSS3:** Advanced Flexbox layouts, CSS animations/transitions, and custom UI styling for the landing page and dynamic pop-ups.
-
-## 🚀 How to Run the Game
-Because this project was built using vanilla web technologies, there are no build steps, dependencies, or installations required. 
-
-1. Clone or download this repository to your local machine.
-2. Open the project folder.
-3. Double-click on `index.html` to open the landing page in any modern web browser (Chrome, Firefox, Edge, Safari).
-4. Click **Play Now** to launch the game canvas (`game.html`).
+Players are placed in a simulated threat environment where they must identify incoming attacks, allocate a limited security budget, and deploy the correct defensive tools in real time, mirroring the decision-making process of genuine security practice.
 
 ---
-*Developed by Barre Abdinasir (ZMAC625) - Final Year Project*
+
+## Educational Design
+
+The game is structured around three core cybersecurity threats, each paired with a real-world countermeasure:
+
+| Threat | Mechanic | Defence | Concept Taught |
+|---|---|---|---|
+| Spyware | Moderate speed, moderate health | Encryption Tower | Data protection |
+| Phishing | Fast, low health swarms | Spam Filter Tower | Social engineering awareness |
+| Brute Force | Slow, high health | MFA Gate Tower | Authentication security |
+
+Knowledge is assessed through dynamic in-game quizzes triggered after each wave briefing, testing retention at the point of learning rather than through a single post-game evaluation.
+
+The final wave includes **Defence in Depth**: players must use all three tower types simultaneously, reinforcing that no single security control is sufficient in isolation.
+
+---
+
+## Key Features
+
+- **Active learning loop** — threat briefings precede each new enemy type, connecting theory directly to gameplay
+- **Real-time assessment** — animated quiz popups test comprehension before each wave begins
+- **Progressive difficulty** — a structured 6-wave campaign with scaling enemy health and composition
+- **Zero dependencies** — built entirely with vanilla web technologies; no external game engines or frameworks
+
+---
+
+## Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Rendering | HTML5 Canvas API |
+| Logic | Vanilla JavaScript (ES6+), OOP class architecture |
+| Interface | CSS3, Flexbox, custom animations |
+
+---
+
+## Running the Project
+
+No build steps or installations required.
+
+1. Clone or download the repository
+2. Open `index.html` in any modern browser (Chrome, Firefox, Edge, Safari)
+3. Click **Play Now** to launch the game
+
+---
+
+*Developed by Barre Abdinasir (ZMAC625) · Final Year Project*
